@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="800" viewBox="0 0 680 400" role="img">
+<title>ציקלוטרון במבט צד</title><desc>שני קטבים של מגנט, N למעלה ו-S למטה, ביניהם שני חצאי D שטוחים עם מרווח, מחוברים למקור מתח חילופין. המטען מתחיל במרכז.</desc>
+<style>text{font-family:Assistant,"Arial Hebrew",Arial,sans-serif;fill:#1d2a3a}.th{font-size:14px;font-weight:600}.ts{font-size:12px;fill:#4a5768}</style>
+<rect width="680" height="400" fill="#ffffff"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#378ADD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<path d="M160 50 L160 100 A180 32 0 0 0 520 100 L520 50 Z" fill="#F7C1C1" stroke="#A32D2D" stroke-width="1"/>
+<ellipse cx="340" cy="50" rx="180" ry="32" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1"/>
+<text x="340" y="112" text-anchor="middle" dominant-baseline="central" style="fill:#791F1F;font-size:22px;font-weight:600">N</text>
+<g opacity="0.6">
+<line x1="215" y1="145" x2="215" y2="282" stroke="#378ADD" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<line x1="285" y1="145" x2="285" y2="282" stroke="#378ADD" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<line x1="395" y1="145" x2="395" y2="282" stroke="#378ADD" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<line x1="465" y1="145" x2="465" y2="282" stroke="#378ADD" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+</g>
+<text x="478" y="160" class="th" style="fill:#378ADD">B</text>
+<path d="M190 203 A150 28 0 0 1 490 203 Z" fill="#D3D1C7" stroke="#5F5E5A" stroke-width="1"/>
+<path d="M190 213 A150 28 0 0 0 490 213 Z" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="1"/>
+<text x="340" y="228" text-anchor="middle" dominant-baseline="central" style="fill:#2C2C2A;font-size:13px">שני חצאי D</text>
+<circle cx="340" cy="208" r="5" fill="#E24B4A"/>
+<line x1="334" y1="208" x2="130" y2="208" stroke="#1d2a3a" stroke-width="0.5" opacity="0.6"/>
+<text x="124" y="208" text-anchor="end" dominant-baseline="central" class="ts">המטען מתחיל במרכז</text>
+<path d="M488 203 L540 203 L540 170 L600 170 L600 186" fill="none" stroke="#1d2a3a" stroke-width="1.2"/>
+<path d="M488 213 L520 213 L520 248 L600 248 L600 232" fill="none" stroke="#1d2a3a" stroke-width="1.2"/>
+<circle cx="600" cy="209" r="23" fill="none" stroke="#1d2a3a" stroke-width="1.2"/>
+<text x="600" y="209" text-anchor="middle" dominant-baseline="central" class="th">~</text>
+<text x="612" y="272" text-anchor="middle" class="ts">מתח חילופין</text>
+<path d="M160 300 L160 350 A180 32 0 0 0 520 350 L520 300 Z" fill="#B5D4F4" stroke="#185FA5" stroke-width="1"/>
+<ellipse cx="340" cy="300" rx="180" ry="32" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="340" y="362" text-anchor="middle" dominant-baseline="central" style="fill:#0C447C;font-size:22px;font-weight:600">S</text>
+</svg>

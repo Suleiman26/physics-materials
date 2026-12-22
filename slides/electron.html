@@ -1,0 +1,989 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>גילוי האלקטרון: תומפסון ומיליקן</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+html,body{margin:0}h1,h2,h3,p{margin:0}h1{font-size:96px;font-weight:600}h2{font-size:64px;font-weight:600}h3{font-size:44px;font-weight:600}p{font-size:32px}
+
+:root {
+  --night: #0E1726;
+  --night2: #182640;
+  --line: #2E4566;
+  --paper: #F5F1E8;
+  --paper2: #EAE3D3;
+  --ink: #1A2233;
+  --soft: #4A5568;
+  --softd: #B9C7D9;
+  --light: #F2EFE6;
+  --phos: #7CF2A8;
+  --phosd: #1C7A4A;
+  --beam: #F5A030;
+  --beamd: #A8530A;
+}
+
+body { font-family: 'Heebo', Arial, sans-serif; color: var(--ink); }
+
+section {
+  text-align: right;
+  padding: 128px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Heebo', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+section.dark { background: var(--night); color: var(--light); }
+section.alt { background: var(--paper2); }
+section.statement { background: var(--phos); color: var(--night); }
+
+h1 { font-family: 'Frank Ruhl Libre', Georgia, serif; font-size: 120px; font-weight: 800; line-height: 1.05; }
+h2 { font-family: 'Frank Ruhl Libre', Georgia, serif; font-size: 72px; font-weight: 700; line-height: 1.1; }
+h3 { font-family: 'Heebo', Arial, sans-serif; font-size: 36px; font-weight: 700; line-height: 1.25; }
+p { font-size: 32px; line-height: 1.45; }
+
+.eyebrow { font-size: 28px; font-weight: 600; letter-spacing: 2px; color: var(--phosd); }
+.dark .eyebrow { color: var(--phos); }
+.statement .eyebrow { color: var(--night); }
+.lead { font-size: 36px; line-height: 1.45; color: var(--soft); }
+.dark .lead { color: var(--softd); }
+.small { font-size: 24px; line-height: 1.4; color: var(--soft); }
+.dark .small { color: var(--softd); }
+.note { font-size: 24px; line-height: 1.4; color: var(--soft); font-style: italic; }
+.dark .note { color: var(--softd); }
+
+.hd { display: flex; flex-direction: column; gap: 12px; }
+
+.row { display: flex; flex-direction: row-reverse; gap: 32px; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.grow { flex: 1; }
+
+.card { background: #FBF9F4; border: 2px solid #DDD4C2; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+.dark .card { background: var(--night2); border: 2px solid var(--line); }
+.card .num { font-family: 'Frank Ruhl Libre', Georgia, serif; font-size: 56px; font-weight: 800; color: var(--beamd); line-height: 1; }
+.dark .card .num { color: var(--beam); }
+.card .txt { font-size: 28px; line-height: 1.4; color: var(--soft); }
+.dark .card .txt { color: var(--softd); }
+
+.eq { direction: ltr; text-align: center; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 52px; line-height: 1.3; background: #FBF9F4; border: 2px solid #DDD4C2; border-radius: 16px; padding: 20px 36px; color: var(--ink); }
+.dark .eq { background: var(--night2); border: 2px solid var(--line); color: var(--light); }
+.eq.key { border: 3px solid var(--phosd); background: #E3F3E8; }
+.dark .eq.key { border: 3px solid var(--phos); background: #12301F; color: var(--phos); }
+.eqs { font-size: 40px; padding: 16px 28px; }
+
+.tag { font-size: 24px; font-weight: 700; color: var(--beamd); }
+.dark .tag { color: var(--beam); }
+.hl { color: var(--phosd); }
+.dark .hl { color: var(--phos); }
+.or { color: var(--beamd); }
+.dark .or { color: var(--beam); }
+
+.glow { text-shadow: 0 0 28px rgba(124, 242, 168, 0.55); }
+
+.rise { animation: rise 0.6s ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0px); } }
+.fadein { animation: fadein 0.8s ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.fragment { opacity: 0; transform: translateY(18px); transition: opacity 0.45s ease, transform 0.45s ease; }
+.fragment.visible { opacity: 1; transform: translateY(0px); }
+
+.callout { background: #FBE9D2; border-right: 10px solid var(--beamd); border-radius: 12px; padding: 24px 32px; font-size: 30px; line-height: 1.45; color: var(--ink); }
+.dark .callout { background: #2A2116; border-right: 10px solid var(--beam); color: var(--light); }
+
+.lbl { position: absolute; font-size: 24px; line-height: 1.2; font-weight: 600; color: var(--softd); text-align: center; }
+.lbl.ink { color: var(--soft); }
+.lbl.or { color: var(--beam); }
+.lbl.ord { color: var(--beamd); }
+.lbl.ph { color: var(--phos); }
+.lbl.phd { color: var(--phosd); }
+
+table { font-size: 28px; color: var(--ink); }
+.dark table { color: var(--light); }
+
+th, td { text-align: right; }
+
+html{background:#111}body{background:#111!important;overflow:hidden;height:100vh}
+#deck{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;direction:ltr}
+.slot{position:absolute;inset:0;display:none}.slot.on{display:block}
+.slot>section{position:relative;width:1920px;height:1080px;overflow:hidden;box-sizing:border-box;direction:rtl}
+.slot iframe{border:0;background:transparent}
+[data-step]{opacity:0;transition:opacity .4s}[data-step].visible{opacity:1}
+#bar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(20,24,34,.82);color:#fff;border-radius:999px;padding:5px 8px;font:15px Heebo,Arial,sans-serif;opacity:.25;transition:opacity .2s;z-index:9}#bar:hover,#bar:focus-within{opacity:1}
+#bar button,#bar a{all:unset;cursor:pointer;padding:4px 12px;border-radius:999px}#bar button:hover,#bar a:hover,#bar :focus-visible{background:#3a4460}
+@media print{@page{size:1920px 1080px;margin:0}html,body{overflow:visible;height:auto}#bar{display:none}#deck{position:static;transform:none!important;height:auto}.slot{position:static;display:block;break-after:page;width:1920px;height:1080px}.fragment,[data-step]{opacity:1!important;transform:none!important}}
+</style></head><body><main id="deck"><div class="slot"><section id="cover" class="dark" style="justify-content:flex-end;" data-transition="fade">
+<svg aria-label="שפופרת קרן קתודית: קרן אלקטרונים יוצאת מהקתודה, עוברת באנודה ופוגעת במסך זוהר" style="position:absolute; left:128px; top:110px; width:1664px; height:420px;" width="1664" height="420" viewBox="0 0 1664 420" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="spot" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#C8FFD9" stop-opacity="1"/><stop offset="0.35" stop-color="#7CF2A8" stop-opacity="0.8"/><stop offset="1" stop-color="#7CF2A8" stop-opacity="0"/></radialGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22385A" stop-opacity="0.55"/><stop offset="1" stop-color="#0E1726" stop-opacity="0.1"/></linearGradient>
+</defs>
+<rect x="40" y="110" width="1584" height="200" rx="100" fill="url(#glass)" stroke="#3B5A85" stroke-width="3"/>
+<path d="M120 140 Q 800 118 1540 140" stroke="#5F82B3" stroke-opacity="0.35" stroke-width="6" fill="none" stroke-linecap="round"/>
+<rect x="110" y="165" width="26" height="90" rx="6" fill="#C9D3E0"/>
+<rect x="330" y="140" width="16" height="52" rx="4" fill="#C9D3E0"/>
+<rect x="330" y="228" width="16" height="52" rx="4" fill="#C9D3E0"/>
+<rect x="1560" y="128" width="22" height="164" rx="6" fill="#26493A"/>
+<line x1="136" y1="210" x2="1560" y2="210" stroke="#F5A030" stroke-opacity="0.25" stroke-width="10"/>
+<line x1="136" y1="210" x2="1560" y2="210" stroke="#F5A030" stroke-width="4" stroke-dasharray="40 30">
+<animate attributeName="stroke-dashoffset" values="0;-70" dur="1.4s" begin="0s" repeatCount="indefinite"/>
+</line>
+<circle cx="1570" cy="210" r="70" fill="url(#spot)">
+<animate attributeName="opacity" values="0.75;1;0.75" dur="2.4s" begin="0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="136" cy="210" r="7" fill="#FFD08A"><animateMotion path="M0 0 L1424 0" dur="2.4s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="136" cy="210" r="7" fill="#FFD08A"><animateMotion path="M0 0 L1424 0" dur="2.4s" begin="0.6s" repeatCount="indefinite"/></circle>
+<circle cx="136" cy="210" r="7" fill="#FFD08A"><animateMotion path="M0 0 L1424 0" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle>
+<circle cx="136" cy="210" r="7" fill="#FFD08A"><animateMotion path="M0 0 L1424 0" dur="2.4s" begin="1.8s" repeatCount="indefinite"/></circle>
+</svg>
+<div class="hd">
+<p class="eyebrow rise" style="--i:0;">‫מגנטיות · שיעור הכנה למעבדה‬</p>
+<h1 class="rise glow" style="--i:1;">‫מי גילה את האלקטרון?‬</h1>
+<p class="lead rise" style="--i:2;">‫קרניים קתודיות, ניסוי תומפסון, ניסוי מיליקן והדרך למעבדה שלנו‬</p>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="agenda" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫מבנה השיעור‬</p>
+<h2>‫ארבע תחנות בדרך למעבדה‬</h2>
+</div>
+<div class="row" style="flex:1; align-items:stretch;">
+<div class="card grow rise" style="--i:0; justify-content:space-between;">
+<p class="num" style="font-size:140px;">01</p>
+<div class="col" style="gap:12px;">
+<h3>‫רקע היסטורי‬</h3>
+<p class="txt">‫מהן קרניים קתודיות, ועל מה התווכחו המדענים?‬</p>
+</div>
+</div>
+<div class="card grow rise" style="--i:1; justify-content:space-between;">
+<p class="num" style="font-size:140px;">02</p>
+<div class="col" style="gap:12px;">
+<h3>‫ניסוי תומפסון, 1897‬</h3>
+<p class="txt">‫השפופרת, בורר המהירויות והיחס q/m‬</p>
+</div>
+</div>
+<div class="card grow rise" style="--i:2; justify-content:space-between;">
+<p class="num" style="font-size:140px;">03</p>
+<div class="col" style="gap:12px;">
+<h3>‫ניסוי מיליקן, 1909‬</h3>
+<p class="txt">‫צופים במערכת, מצלמים ומעבדים את המדידות‬</p>
+</div>
+</div>
+<div class="card grow rise" style="--i:3; justify-content:space-between;">
+<p class="num" style="font-size:140px;">04</p>
+<div class="col" style="gap:12px;">
+<h3>‫סיכום והכנה‬</h3>
+<p class="txt">‫איך נמדוד e/m במעבדה שלנו בשיעור הבא‬</p>
+</div>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="timeline" class="dark" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫רקע היסטורי‬</p>
+<h2>‫חצי מאה של קרניים מסתוריות‬</h2>
+</div>
+<div style="position:relative; height:10px;">
+<svg aria-label="ציר זמן" style="position:absolute; left:0px; top:0px; width:1664px; height:10px;" width="1664" height="10" viewBox="0 0 1664 10" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="3" width="1664" height="4" rx="2" fill="#2E4566"/></svg>
+</div>
+<div class="row" style="gap:20px; flex:1;">
+<div class="col grow rise" style="--i:0; gap:10px;"><p class="num" style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:48px; font-weight:800; color:var(--beam); line-height:1;">1858</p><h3 style="font-size:28px;">‫פליקר‬</h3><p class="small">‫זוהר ירקרק בדופן שפופרת ריקה מאוויר‬</p></div>
+<div class="col grow rise" style="--i:1; gap:10px;"><p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:48px; font-weight:800; color:var(--beam); line-height:1;">1869</p><h3 style="font-size:28px;">‫היטורף‬</h3><p class="small">‫עצם בדרך הקרניים מטיל צל: הן נעות בקו ישר‬</p></div>
+<div class="col grow rise" style="--i:2; gap:10px;"><p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:48px; font-weight:800; color:var(--beam); line-height:1;">1876</p><h3 style="font-size:28px;">‫גולדשטיין‬</h3><p class="small">‫נותן להן שם: "קרניים קתודיות"‬</p></div>
+<div class="col grow rise" style="--i:3; gap:10px;"><p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:48px; font-weight:800; color:var(--beam); line-height:1;">1879</p><h3 style="font-size:28px;">‫קרוקס‬</h3><p class="small">‫שפופרת משופרת, גלגלון מסתובב, הסטה במגנט‬</p></div>
+<div class="col grow rise" style="--i:4; gap:10px;"><p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:48px; font-weight:800; color:var(--beam); line-height:1;">1883</p><h3 style="font-size:28px;">‫הרץ‬</h3><p class="small">‫לא מצליח להסיט אותן בשדה חשמלי‬</p></div>
+<div class="col grow rise" style="--i:5; gap:10px;"><p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:48px; font-weight:800; color:var(--beam); line-height:1;">1895</p><h3 style="font-size:28px;">‫פרן‬</h3><p class="small">‫אוסף את הקרניים ומראה שהן נושאות מטען שלילי‬</p></div>
+<div class="col grow rise" style="--i:6; gap:10px;"><p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:48px; font-weight:800; color:var(--phos); line-height:1;">1897</p><h3 style="font-size:28px; color:var(--phos);">‫תומפסון‬</h3><p class="small">‫מודד את q/m: חלקיק חדש‬</p></div>
+<div class="col grow rise" style="--i:7; gap:10px;"><p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:48px; font-weight:800; color:var(--phos); line-height:1;">1909</p><h3 style="font-size:28px; color:var(--phos);">‫מיליקן‬</h3><p class="small">‫מודד את מטען היסוד e‬</p></div>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="crt" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫השחקנית הראשית‬</p>
+<h2>‫שפופרת קרן קתודית (שק"ק)‬</h2>
+</div>
+<div class="row" style="flex:1; gap:56px; align-items:center;">
+<div class="col" style="width:640px;">
+<p class="rise" style="--i:0;">‫<b>שפופרת זכוכית בוואקום חלקי</b>, ובקצותיה שתי אלקטרודות המחוברות למקור מתח.‬</p>
+<p class="rise" style="--i:1;">‫<span class="hl"><b>קתודה (−):</b></span> פולטת אלקטרונים. בשפופרות מודרניות היא מחוממת.‬</p>
+<p class="rise" style="--i:2;">‫<span class="or"><b>אנודה (+):</b></span> מאיצה אותם. חלקם עוברים דרך חור.‬</p>
+<p class="rise" style="--i:3;">‫הקרן עצמה <b>אינה נראית</b>: רואים רק כתם זוהר כשהיא פוגעת בזכוכית או במסך פלואורסצנטי.‬</p>
+</div>
+<div class="fadein" style="position:relative; width:968px; height:520px; --i:2;">
+<svg aria-label="שרטוט שפופרת: קתודה משמאל, אנודה עם חור, קרן אלקטרונים ומסך זוהר מימין" style="position:absolute; left:0px; top:0px; width:968px; height:520px;" width="968" height="520" viewBox="0 0 968 520" xmlns="http://www.w3.org/2000/svg">
+<defs><radialGradient id="sp2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#C8FFD9"/><stop offset="0.4" stop-color="#7CF2A8" stop-opacity="0.85"/><stop offset="1" stop-color="#7CF2A8" stop-opacity="0"/></radialGradient></defs>
+<rect x="0" y="0" width="968" height="520" rx="28" fill="#0E1726"/>
+<rect x="40" y="150" width="888" height="220" rx="110" fill="#16233A" stroke="#3B5A85" stroke-width="3"/>
+<rect x="100" y="215" width="22" height="90" rx="5" fill="#C9D3E0"/>
+<rect x="300" y="180" width="14" height="60" rx="4" fill="#C9D3E0"/>
+<rect x="300" y="280" width="14" height="60" rx="4" fill="#C9D3E0"/>
+<rect x="866" y="175" width="20" height="170" rx="5" fill="#26493A"/>
+<line x1="122" y1="260" x2="866" y2="260" stroke="#F5A030" stroke-width="4" stroke-dasharray="30 22"><animate attributeName="stroke-dashoffset" values="0;-52" dur="1.2s" begin="0s" repeatCount="indefinite"/></line>
+<circle cx="874" cy="260" r="56" fill="url(#sp2)"/>
+</svg>
+<p class="lbl" style="left:40px; top:60px; width:170px;">‫קתודה (−)‬</p>
+<p class="lbl or" style="left:222px; top:60px; width:170px;">‫אנודה (+)‬</p>
+<p class="lbl" style="left:440px; top:60px; width:260px;">‫ואקום חלקי‬</p>
+<p class="lbl ph" style="left:760px; top:60px; width:190px;">‫מסך זוהר‬</p>
+<p class="lbl or" style="left:420px; top:395px; width:300px;">‫קרן אלקטרונים‬</p>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="known" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫עד סוף המאה ה-19‬</p>
+<h2>‫מה כבר ידעו על הקרניים?‬</h2>
+</div>
+<div class="row" style="gap:24px;">
+<div class="card grow rise" style="--i:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--beamd); width:56px; height:56px;"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><h3>‫נעות בקווים ישרים‬</h3></div>
+<div class="card grow rise" style="--i:1;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--beamd); width:56px; height:56px;"><path d="M9 18h6M10 22h4M8 14a6 6 0 118 0c-1 1-1 2-1 4H9c0-2 0-3-1-4"/></svg><h3>‫יוצרות צל של מכשול‬</h3></div>
+<div class="card grow rise" style="--i:2;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--beamd); width:56px; height:56px;"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><h3>‫מחממות את מה שהן פוגעות בו‬</h3></div>
+<div class="card grow rise" style="--i:3;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--beamd); width:56px; height:56px;"><path d="M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg><h3>‫מסובבות גלגלון קטן: יש להן תנע?‬</h3></div>
+<div class="card grow rise" style="--i:4;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--phosd); width:56px; height:56px;"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c6 6 6 14 0 20M12 2c-6 6-6 14 0 20"/></svg><h3>‫מוסטות בשדה מגנטי‬</h3></div>
+</div>
+<p class="callout fragment">‫<b>אבל:</b> הסטה בשדה <b>חשמלי</b> לא הצליחו להדגים. הרץ ניסה ב-1883 ולא ראה דבר, כנראה בגלל גז שיורי בשפופרת.‬</p>
+<p class="lead fragment">‫שאלה לכיתה: אם הקרניים מוסטות בשדה מגנטי, למה הייתם מצפים בשדה חשמלי?‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="debate" class="dark" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫הוויכוח הגדול‬</p>
+<h2>‫גל או חלקיקים?‬</h2>
+</div>
+<div class="row" style="flex:1; align-items:stretch; gap:40px;">
+<div class="card grow rise" style="--i:0; padding:48px; gap:24px;">
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:64px; font-weight:800; color:var(--beam); line-height:1;">‫גל‬</p>
+<p style="font-size:32px; color:var(--light);">‫הן גורמות לזכוכית לזהור, כמו אור.‬</p>
+<p style="font-size:32px; color:var(--light);">‫הן לא מוסטות בשדה חשמלי.‬</p>
+<p class="small">‫רוב החוקרים בגרמניה, בהם הרץ ולנארד‬</p>
+</div>
+<div class="col rise" style="--i:1; width:120px; align-items:center; justify-content:center;">
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:56px; font-weight:800; color:var(--softd); text-align:center;">‫או‬</p>
+</div>
+<div class="card grow rise" style="--i:2; padding:48px; gap:24px;">
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:64px; font-weight:800; color:var(--phos); line-height:1;">‫חלקיקים טעונים‬</p>
+<p style="font-size:32px; color:var(--light);">‫הן נושאות תנע: מסובבות גלגלון.‬</p>
+<p style="font-size:32px; color:var(--light);">‫הן מוסטות בשדה מגנטי.‬</p>
+<p class="small">‫רוב החוקרים בבריטניה, בהם קרוקס ותומפסון‬</p>
+</div>
+</div>
+<p class="lead fragment" style="text-align:center;">‫איזה ניסוי יכול להכריע? <span class="hl"><b>לראות הסטה גם בשדה חשמלי, ולמדוד אותה.</b></span>‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="thomson-setup" class="alt" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫ניסוי תומפסון · 1897‬</p>
+<h2>‫שני שדות ניצבים בדרכה של הקרן‬</h2>
+</div>
+<div class="fadein" style="--i:0; background:#FBF9F4; border-radius:24px; border:2px solid #DDD4C2; padding:24px; display:flex; justify-content:center;">
+<img src="img/5a98bccb8782.png" alt="‫שרטוט ניסוי תומפסון: קתודה, אנודה עם חור, אזור עם שדה חשמלי E0 ושדה מגנטי B0 לתוך הדף, ומסך זוהר‬" style="width:1500px; height:440px; object-fit:contain;">
+</div>
+<div class="row">
+<p class="grow rise" style="--i:1;">‫<span class="or"><b>ואקום טוב יותר</b></span> מקודמיו, ולכן לראשונה נראתה הסטה בשדה חשמלי.‬</p>
+<p class="grow rise" style="--i:2;">‫<span class="hl"><b>E₀ ו-B₀ ניצבים</b></span> זה לזה ולכיוון התנועה של הקרן.‬</p>
+<p class="grow rise" style="--i:3;">‫כיוון ההסטה הראה ש<b>המטען שלילי</b>.‬</p>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="thomson-sim" class="dark" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫סימולציה‬</p>
+<h2>‫מה רואה תומפסון על המסך?‬</h2>
+</div>
+<iframe style="position:absolute; left:128px; top:300px; width:1664px; height:560px;" sandbox="allow-scripts" title="הדמיה" srcdoc="<!DOCTYPE html>
+<html><head><meta charset=&quot;utf-8&quot;><style>
+html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+canvas{display:block;width:1664px;height:560px}
+</style></head><body><canvas id=&quot;c&quot;></canvas>
+<script>
+var W=1664,H=560,c=document.getElementById('c'),d=window.devicePixelRatio||1;
+c.width=W*d;c.height=H*d;var g=c.getContext('2d');g.scale(d,d);
+var Y0=330,P1=620,P2=1120,SX=1560,ps=[],hits=[],spot=Y0,t0=performance.now(),last=0;
+var L=['שני השדות כבויים: הקרן ממשיכה ישר','רק שדה חשמלי: הקרן נמשכת אל הלוח החיובי','רק שדה מגנטי: הקרן מתעקמת בקשת','שני השדות יחד, qE₀ = qv₀B₀: הקרן חוזרת לקו ישר'];
+var E=[0,1,0,1],B=[0,0,1,1];
+function rr(x,y,w,h,r,f){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fillStyle=f;g.fill();}
+function arrow(x,y,dy,col){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=5;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+dy);g.stroke();var s=dy>0?1:-1;g.beginPath();g.moveTo(x,y+dy+s*16);g.lineTo(x-11,y+dy);g.lineTo(x+11,y+dy);g.closePath();g.fill();}
+function frame(now){
+ var ph=Math.floor((now-t0)/4200)%4,e=E[ph],b=B[ph];
+ g.clearRect(0,0,W,H);
+ rr(0,0,W,H,28,'#16233A');
+ g.strokeStyle='#3B5A85';g.lineWidth=3;g.beginPath();g.roundRect?g.roundRect(40,140,1580,380,190):g.rect(40,140,1580,380);g.stroke();
+ rr(120,285,22,90,5,'#C9D3E0');rr(300,250,14,64,4,'#C9D3E0');rr(300,346,14,64,4,'#C9D3E0');
+ rr(P1,180,P2-P1,16,6,'#E9A0A0');rr(P1,464,P2-P1,16,6,'#9EB6E0');
+ g.font='bold 30px Arial';g.textAlign='center';g.fillStyle='#F2EFE6';g.fillText('+',P1-30,198);g.fillText('−',P1-30,482);
+ rr(SX,180,22,300,6,'#26493A');
+ if(e){g.strokeStyle='rgba(245,160,48,.45)';g.lineWidth=3;for(var x=P1+50;x<P2;x+=100){g.beginPath();g.moveTo(x,205);g.lineTo(x,450);g.stroke();g.beginPath();g.moveTo(x,456);g.lineTo(x-8,440);g.lineTo(x+8,440);g.closePath();g.fillStyle='rgba(245,160,48,.6)';g.fill();}}
+ if(b){g.strokeStyle='rgba(124,242,168,.7)';g.lineWidth=2.5;for(var x=P1+100;x<P2;x+=100)for(var y=230;y<450;y+=100){g.beginPath();g.arc(x,y,13,0,7);g.stroke();g.beginPath();g.moveTo(x-9,y-9);g.lineTo(x+9,y+9);g.moveTo(x+9,y-9);g.lineTo(x-9,y+9);g.stroke();}}
+ if(now-last>55){last=now;ps.push({x:142,y:Y0,vx:9,vy:0});}
+ for(var i=ps.length-1;i>=0;i--){var p=ps[i];
+  if(p.x>P1&amp;&amp;p.x<P2){if(e&amp;&amp;!b)p.vy-=0.03;if(b&amp;&amp;!e){var w=0.0035,vx=p.vx,vy=p.vy;p.vx=vx*Math.cos(w)-vy*Math.sin(w);p.vy=vy*Math.cos(w)+vx*Math.sin(w);}}
+  p.x+=p.vx;p.y+=p.vy;
+  if(p.x>=SX||p.y<150||p.y>510||(p.x>P1&amp;&amp;p.x<P2&amp;&amp;(p.y<198||p.y>462))){if(p.x>=SX)hits.push(p.y);ps.splice(i,1);continue;}
+  g.fillStyle='#FFD08A';g.beginPath();g.arc(p.x,p.y,4.5,0,7);g.fill();}
+ if(hits.length){var m=0;for(var k=0;k<hits.length;k++)m+=hits[k];m/=hits.length;spot+=(m-spot)*0.2;hits=[];}
+ var gr=g.createRadialGradient(SX+8,spot,0,SX+8,spot,60);gr.addColorStop(0,'rgba(200,255,217,1)');gr.addColorStop(.4,'rgba(124,242,168,.8)');gr.addColorStop(1,'rgba(124,242,168,0)');g.fillStyle=gr;g.beginPath();g.arc(SX+8,spot,60,0,7);g.fill();
+ g.strokeStyle='rgba(242,239,230,.35)';g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();g.moveTo(SX-30,Y0);g.lineTo(SX+50,Y0);g.stroke();g.setLineDash([]);
+ if(e||b){var ax=870,ay=Y0;if(e)arrow(ax-30,ay,-70,'#F5A030');if(b)arrow(ax+30,ay,70,'#7CF2A8');g.fillStyle='#FFD08A';g.beginPath();g.arc(ax,ay,9,0,7);g.fill();
+  g.font='bold 26px Arial';if(e){g.fillStyle='#F5A030';g.fillText('Fᴇ',ax-80,ay-60);}if(b){g.fillStyle='#7CF2A8';g.fillText('Fʙ',ax+82,ay+80);}}
+ g.font='bold 30px Arial';g.textAlign='center';g.fillStyle='#F2EFE6';g.direction='rtl';g.fillText(L[ph],W/2,70);g.direction='ltr';
+ g.font='26px Arial';g.fillStyle=e?'#F5A030':'#5F7590';g.fillText('E₀ '+(e?'פועל':'כבוי'),P1+120,550-12);g.fillStyle=b?'#7CF2A8':'#5F7590';g.fillText('B₀ '+(b?'פועל':'כבוי'),P2-120,550-12);
+ g.fillStyle='#B9C7D9';g.fillText('קתודה',131,250);g.fillText('אנודה',307,450);g.fillText('מסך',SX+11,160);
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>"></iframe>
+<p class="small" style="position:absolute; left:128px; top:880px; width:1664px; text-align:center;">‫הסימולציה עוברת לבד בין ארבעה מצבים: אין שדות, רק E₀, רק B₀, ושניהם יחד‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="selector" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫ניסוי תומפסון · שלב 1‬</p>
+<h2>‫בורר מהירויות: כשהקרן עוברת ישר‬</h2>
+</div>
+<div class="row" style="flex:1; gap:64px; align-items:center;">
+<div class="col" style="flex:1; gap:28px;">
+<p class="rise" style="--i:0;">‫כדי שהקרן תמשיך בקו ישר, הכוח החשמלי והכוח המגנטי צריכים להיות <b>שווים בגודלם ומנוגדים בכיוונם</b>:‬</p>
+<p class="eq rise" style="--i:1;">qE₀ = qv₀B₀</p>
+<p class="eq key fragment">v₀ = E₀ / B₀</p>
+<p class="fragment">‫רק חלקיקים במהירות הזו עוברים ישר. כל השאר מוסטים. <span class="hl"><b>כך מודדים את המהירות בלי לדעת דבר על החלקיק.</b></span>‬</p>
+</div>
+<div class="fadein" style="--i:1; position:relative; width:620px; height:620px;">
+<svg aria-label="אלקטרון בין שני לוחות: כוח חשמלי כלפי מעלה וכוח מגנטי כלפי מטה, שווים בגודלם" style="position:absolute; left:0px; top:0px; width:620px; height:620px;" width="620" height="620" viewBox="0 0 620 620" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="620" height="620" rx="28" fill="#0E1726"/>
+<rect x="60" y="70" width="500" height="18" rx="6" fill="#E9A0A0"/>
+<rect x="60" y="532" width="500" height="18" rx="6" fill="#9EB6E0"/>
+<g stroke="#7CF2A8" stroke-opacity="0.55" stroke-width="2.5" fill="none">
+<circle cx="140" cy="170" r="14"/><path d="M130 160 L150 180 M150 160 L130 180"/>
+<circle cx="480" cy="170" r="14"/><path d="M470 160 L490 180 M490 160 L470 180"/>
+<circle cx="140" cy="450" r="14"/><path d="M130 440 L150 460 M150 440 L130 460"/>
+<circle cx="480" cy="450" r="14"/><path d="M470 440 L490 460 M490 440 L470 460"/>
+</g>
+<line x1="60" y1="310" x2="560" y2="310" stroke="#F5A030" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="14 10"/>
+<line x1="310" y1="300" x2="310" y2="175" stroke="#F5A030" stroke-width="8"/>
+<path d="M310 150 L292 182 L328 182 Z" fill="#F5A030"/>
+<line x1="310" y1="320" x2="310" y2="445" stroke="#7CF2A8" stroke-width="8"/>
+<path d="M310 470 L292 438 L328 438 Z" fill="#7CF2A8"/>
+<line x1="330" y1="310" x2="430" y2="310" stroke="#F2EFE6" stroke-width="5"/>
+<path d="M452 310 L424 296 L424 324 Z" fill="#F2EFE6"/>
+<circle cx="310" cy="310" r="16" fill="#FFD08A"/>
+</svg>
+<p class="lbl or" style="left:340px; top:180px; width:200px; text-align:right;">qE₀</p>
+<p class="lbl ph" style="left:340px; top:400px; width:200px; text-align:right;">qv₀B₀</p>
+<p class="lbl" style="left:420px; top:250px; width:120px;">v₀</p>
+<p class="lbl" style="left:60px; top:20px; width:500px;">‫+ לוח חיובי‬</p>
+<p class="lbl" style="left:60px; top:568px; width:500px;">‫− לוח שלילי‬</p>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="circle" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫ניסוי תומפסון · שלב 2‬</p>
+<h2>‫מכבים את E₀: הקרן נעה בקשת‬</h2>
+</div>
+<div class="row" style="flex:1; gap:64px; align-items:center;">
+<div class="col" style="flex:1; gap:24px;">
+<p class="rise" style="--i:0;">‫נשאר רק הכוח המגנטי. הוא ניצב למהירות, ולכן משמש <b>כוח צנטריפטלי</b>:‬</p>
+<p class="eq eqs rise" style="--i:1;">qv₀B₀ = m v₀² / R</p>
+<p class="eq eqs fragment">q/m = v₀ / (B₀R)</p>
+<p class="fragment">‫ומהשלב הקודם v₀ = E₀/B₀, לכן:‬</p>
+<p class="eq key fragment">q/m = E₀ / (B₀² R)</p>
+<p class="note fragment">‫תיאור מפושט: תומפסון עצמו מדד גם הסטה בשדה חשמלי בלבד ובשדה מגנטי בלבד.‬</p>
+</div>
+<div class="fadein" style="--i:1; position:relative; width:620px; height:620px;">
+<svg aria-label="קרן אלקטרונים בשדה מגנטי בלבד נעה בקשת של מעגל ברדיוס R" style="position:absolute; left:0px; top:0px; width:620px; height:620px;" width="620" height="620" viewBox="0 0 620 620" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="620" height="620" rx="28" fill="#0E1726"/>
+<g stroke="#7CF2A8" stroke-opacity="0.4" stroke-width="2.5" fill="none">
+<circle cx="120" cy="120" r="13"/><path d="M111 111 L129 129 M129 111 L111 129"/>
+<circle cx="300" cy="120" r="13"/><path d="M291 111 L309 129 M309 111 L291 129"/>
+<circle cx="480" cy="120" r="13"/><path d="M471 111 L489 129 M489 111 L471 129"/>
+<circle cx="480" cy="300" r="13"/><path d="M471 291 L489 309 M489 291 L471 309"/>
+<circle cx="480" cy="480" r="13"/><path d="M471 471 L489 489 M489 471 L471 489"/>
+<circle cx="300" cy="480" r="13"/><path d="M291 471 L309 489 M309 471 L291 489"/>
+</g>
+<circle cx="110" cy="520" r="6" fill="#B9C7D9"/>
+<line x1="110" y1="520" x2="110" y2="200" stroke="#B9C7D9" stroke-width="3" stroke-dasharray="10 8"/>
+<path d="M40 200 L110 200 A320 320 0 0 1 430 520" stroke="#F5A030" stroke-width="6" fill="none" stroke-dasharray="1100" stroke-dashoffset="0">
+<animate attributeName="stroke-dashoffset" from="1100" to="0" dur="2.2s" begin="0.5s"/>
+</path>
+<line x1="110" y1="520" x2="336" y2="294" stroke="#F2EFE6" stroke-width="3"/>
+<circle cx="336" cy="294" r="12" fill="#FFD08A"/>
+<line x1="336" y1="294" x2="270" y2="360" stroke="#7CF2A8" stroke-width="7"/>
+<path d="M254 376 L262 344 L286 368 Z" fill="#7CF2A8"/>
+</svg>
+<p class="lbl" style="left:170px; top:370px; width:80px;">R</p>
+<p class="lbl ph" style="left:150px; top:290px; width:120px;">F</p>
+<p class="lbl or" style="left:30px; top:150px; width:200px; text-align:left;">e⁻</p>
+<p class="lbl ph" style="left:380px; top:560px; width:220px;">‫B₀ לתוך הדף‬</p>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="ratio" class="dark" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫התוצאה‬</p>
+<h2>‫היחס q/m גדול פי ~1800 מזה של יון מימן‬</h2>
+</div>
+<div class="row" style="align-items:center; gap:56px;">
+<p class="rise glow" style="--i:0; font-family:'Frank Ruhl Libre', Georgia, serif; font-size:200px; font-weight:800; color:var(--phos); line-height:1; direction:ltr; min-width:max-content;">×1800</p>
+<p class="lead rise" style="--i:1; flex:1;">‫יון המימן (פרוטון) היה החלקיק הקל ביותר שהכירו, והיחס q/m שלו היה ידוע מניסויי אלקטרוליזה.‬</p>
+</div>
+<div class="row" style="flex:1; align-items:stretch; gap:40px;">
+<div class="card grow fragment" style="padding:40px;">
+<p class="tag">‫אפשרות א‬</p>
+<h3 style="font-size:44px;">‫המטען q גדול מאוד‬</h3>
+<p class="txt">‫אותה מסה כמו אטום, אבל מטען עצום?‬</p>
+</div>
+<div class="card grow fragment" style="padding:40px;">
+<p class="tag">‫אפשרות ב‬</p>
+<h3 style="font-size:44px;">‫המסה m קטנה מאוד‬</h3>
+<p class="txt">‫חלקיק קל בהרבה מכל אטום?‬</p>
+</div>
+</div>
+<p class="lead fragment">‫כדי להכריע צריך למדוד את <span class="hl"><b>q לבד</b></span>. את זה יעשה מיליקן.‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="conclusion" class="statement" style="justify-content:center;" data-transition="fade">
+<p class="eyebrow rise" style="--i:0;">‫המסקנה של תומפסון‬</p>
+<h1 class="rise" style="--i:1; font-size:104px;">‫התגלה חלקיק חדש: האלקטרון‬</h1>
+<div class="row" style="gap:48px;">
+<p class="rise" style="--i:2; flex:1; font-size:36px;">‫<b>אותו q/m לכל חומר.</b> חזרו על הניסוי עם אלקטרודות מחומרים שונים ועם גזים שונים, והתקבל תמיד אותו יחס.‬</p>
+<p class="rise" style="--i:3; flex:1; font-size:36px;">‫<b>כל האטומים מכילים אותו.</b> האטום אינו החלקיק היסודי ביותר: יש בו מרכיבים קטנים יותר.‬</p>
+</div>
+<p class="rise" style="--i:4; font-size:28px; color:#1F3A2C;">‫גם הוויכוח הוכרע: קרניים קתודיות הן חלקיקים טעונים. תומפסון קרא להם "גופיפים", והשם "אלקטרון" (שהציע סטוני ב-1891) התקבל אחר כך. פרס נובל, 1906.‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="millikan-setup" class="alt" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫ניסוי מיליקן · 1909‬</p>
+<h2>‫טיפת שמן אחת בין שני לוחות‬</h2>
+</div>
+<div class="row" style="flex:1; gap:56px; align-items:center;">
+<div class="col" style="width:620px; gap:28px;">
+<p class="rise" style="--i:0;">‫<span class="or"><b>המטרה:</b></span> למדוד את המטען q ישירות, בלי לדעת את המסה מראש.‬</p>
+<p class="rise" style="--i:1;">‫<b>1.</b> מרסס יוצר טיפות שמן זעירות, שנטענות בחיכוך.‬</p>
+<p class="rise" style="--i:2;">‫<b>2.</b> כמה טיפות נופלות דרך חור אל בין שני לוחות מתכת עם מתח V.‬</p>
+<p class="rise" style="--i:3;">‫<b>3.</b> צופים בטיפה אחת דרך מיקרוסקופ ומודדים כמה מהר היא נופלת ועולה.‬</p>
+</div>
+<div class="fadein" style="--i:1; position:relative; width:988px; height:640px;">
+<svg aria-label="מערכת מיליקן: מרסס מעל לוח עליון עם חור, טיפות בין שני לוחות טעונים, מנורה מצד אחד ומיקרוסקופ מהצד השני" style="position:absolute; left:0px; top:0px; width:988px; height:640px;" width="988" height="640" viewBox="0 0 988 640" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="lt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE7A8" stop-opacity="0.55"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></linearGradient></defs>
+<rect x="0" y="0" width="988" height="640" rx="28" fill="#0E1726"/>
+<path d="M430 40 L560 40 L560 70 L520 110 L470 110 L430 70 Z" fill="#3B5A85"/>
+<rect x="485" y="110" width="20" height="40" fill="#3B5A85"/>
+<circle cx="610" cy="55" r="34" fill="#5F82B3"/>
+<line x1="560" y1="55" x2="576" y2="55" stroke="#5F82B3" stroke-width="10"/>
+<g fill="#FFD08A"><circle cx="480" cy="175" r="4"/><circle cx="505" cy="190" r="3"/><circle cx="492" cy="205" r="4"/><circle cx="515" cy="215" r="3"/></g>
+<rect x="190" y="235" width="290" height="20" rx="5" fill="#C9D3E0"/>
+<rect x="510" y="235" width="290" height="20" rx="5" fill="#C9D3E0"/>
+<rect x="190" y="475" width="610" height="20" rx="5" fill="#C9D3E0"/>
+<path d="M40 330 L190 300 L190 420 L40 390 Z" fill="url(#lt)"/>
+<rect x="10" y="320" width="40" height="80" rx="8" fill="#F5A030"/>
+<rect x="800" y="335" width="120" height="50" rx="8" fill="#5F82B3"/>
+<rect x="920" y="345" width="40" height="30" rx="6" fill="#3B5A85"/>
+<circle cx="495" cy="360" r="9" fill="#FFD08A">
+<animate attributeName="cy" values="300;400;300" dur="6s" begin="0s" repeatCount="indefinite"/>
+</circle>
+<g stroke="#B9C7D9" stroke-width="3" fill="none"><path d="M800 245 L870 245 L870 290"/><path d="M800 485 L870 485 L870 440"/></g>
+<rect x="846" y="290" width="48" height="16" rx="3" fill="#B9C7D9"/>
+<rect x="856" y="424" width="28" height="16" rx="3" fill="#B9C7D9"/>
+</svg>
+<p class="lbl" style="left:640px; top:36px; width:160px;">‫מרסס‬</p>
+<p class="lbl" style="left:190px; top:190px; width:290px;">‫לוח עליון (+)‬</p>
+<p class="lbl" style="left:190px; top:510px; width:610px;">‫לוח תחתון (−)‬</p>
+<p class="lbl or" style="left:0px; top:420px; width:150px;">‫מנורה‬</p>
+<p class="lbl" style="left:770px; top:395px; width:200px;">‫מיקרוסקופ‬</p>
+<p class="lbl" style="left:880px; top:240px; width:100px;">V</p>
+<p class="lbl ph" style="left:300px; top:560px; width:400px;">‫טיפה אחת בשדה ראייה‬</p>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="millikan-sim" class="dark" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫סימולציה · מה נראה בעינית‬</p>
+<h2>‫נופלת, עולה, נופלת…‬</h2>
+</div>
+<div class="col" style="width:680px; align-self:flex-end; gap:28px;">
+<p class="rise" style="--i:0;">‫<span class="or"><b>שדה כבוי:</b></span> הטיפה נופלת במהירות קבועה v₁. מודדים את הזמן t₁ בין שני קווים בסקאלה.‬</p>
+<p class="rise" style="--i:1;">‫<span class="hl"><b>שדה פועל:</b></span> הכוח החשמלי מרים אותה במהירות קבועה v₂. מודדים את הזמן t₂.‬</p>
+<p class="fragment">‫שימו לב: לפעמים הטיפה "תופסת" מטען נוסף מהאוויר, ומהירות העלייה <b>קופצת</b>. היא אף פעם לא משתנה בהדרגה.‬</p>
+</div>
+<iframe style="position:absolute; left:128px; top:300px; width:900px; height:620px;" sandbox="allow-scripts" title="הדמיה" srcdoc="<!DOCTYPE html>
+<html><head><meta charset=&quot;utf-8&quot;><style>
+html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+canvas{display:block;width:900px;height:620px}
+</style></head><body><canvas id=&quot;c&quot;></canvas>
+<script>
+var W=900,H=620,c=document.getElementById('c'),d=window.devicePixelRatio||1;
+c.width=W*d;c.height=H*d;var g=c.getContext('2d');g.scale(d,d);
+var CX=300,CY=310,R=280,TOP=170,BOT=450,v1=55,vr=[85,85,150],k=0,mode='fall',y=130,x=300,t=0,run=false,tA=null,res1='—',res2='—',prev=performance.now(),msg='',msgT=0,pause=0;
+function frame(now){var dt=Math.min(0.05,(now-prev)/1000);prev=now;
+ if(pause>0){pause-=dt;}else{
+ var v=mode=='fall'?v1:-vr[k%3];var ny=y+v*dt;x+=(Math.random()-.5)*1.6;x+=(300-x)*0.02;
+ if(mode=='fall'){if(y<TOP&amp;&amp;ny>=TOP){tA=now;}if(y<BOT&amp;&amp;ny>=BOT&amp;&amp;tA){res1=((now-tA)/1000).toFixed(2)+' s';tA=null;}if(ny>BOT+40){mode='rise';pause=0.6;k++;if(k%3==2){msg='הטיפה תפסה מטען נוסף!';msgT=4;}}}
+ else{if(y>BOT&amp;&amp;ny<=BOT){tA=now;}if(y>TOP&amp;&amp;ny<=TOP&amp;&amp;tA){res2=((now-tA)/1000).toFixed(2)+' s';tA=null;}if(ny<TOP-40){mode='fall';pause=0.6;}}
+ y=ny;}
+ g.clearRect(0,0,W,H);
+ g.fillStyle='#16233A';g.beginPath();g.roundRect?g.roundRect(0,0,W,H,28):g.rect(0,0,W,H);g.fill();
+ g.save();g.beginPath();g.arc(CX,CY,R,0,7);g.clip();
+ var gr=g.createRadialGradient(CX-60,CY-60,20,CX,CY,R);gr.addColorStop(0,'#1E3150');gr.addColorStop(1,'#070D18');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(185,199,217,.35)';g.lineWidth=2;for(var ly=TOP-70;ly<=BOT+70;ly+=70){g.beginPath();g.moveTo(CX-150,ly);g.lineTo(CX+150,ly);g.stroke();}
+ g.strokeStyle='rgba(124,242,168,.8)';g.lineWidth=3;[TOP,BOT].forEach(function(ly){g.beginPath();g.moveTo(CX-200,ly);g.lineTo(CX+200,ly);g.stroke();});
+ var dg=g.createRadialGradient(x,y,0,x,y,22);dg.addColorStop(0,'rgba(255,240,200,1)');dg.addColorStop(.3,'rgba(255,208,138,.9)');dg.addColorStop(1,'rgba(255,208,138,0)');g.fillStyle=dg;g.beginPath();g.arc(x,y,22,0,7);g.fill();
+ g.restore();
+ g.strokeStyle='#3B5A85';g.lineWidth=8;g.beginPath();g.arc(CX,CY,R,0,7);g.stroke();
+ var on=mode=='rise';g.textAlign='right';g.direction='rtl';
+ g.font='bold 30px Arial';g.fillStyle=on?'#7CF2A8':'#F5A030';g.fillText(on?'שדה חשמלי: פועל':'שדה חשמלי: כבוי',875,80);
+ g.font='26px Arial';g.fillStyle='#B9C7D9';g.fillText(on?'הטיפה עולה':'הטיפה נופלת',875,122);
+ g.fillText('זמן בין הקווים הירוקים:',875,200);
+ g.font='bold 44px Arial';g.fillStyle='#F2EFE6';g.direction='ltr';g.textAlign='right';
+ g.fillText(tA?((now-tA)/1000).toFixed(2)+' s':'—',875,256);
+ g.direction='rtl';g.font='26px Arial';g.fillStyle='#F5A030';g.fillText('t₁ (נפילה): ',875,340);g.fillStyle='#7CF2A8';g.fillText('t₂ (עלייה): ',875,400);
+ g.direction='ltr';g.textAlign='left';g.font='bold 28px Arial';g.fillStyle='#F2EFE6';g.fillText(res1,625,340);g.fillText(res2,625,400);
+ if(msgT>0){msgT-=dt;g.direction='rtl';g.textAlign='right';g.font='bold 28px Arial';g.fillStyle='#FFD08A';g.fillText(msg,875,490);g.font='24px Arial';g.fillStyle='#B9C7D9';g.fillText('t₂ התקצר בקפיצה',875,530);}
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>"></iframe>
+
+</section>
+</div>
+<div class="slot"><section id="forces" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫ניסוי מיליקן · הפיזיקה‬</p>
+<h2>‫מהירות קבועה = הכוחות מאוזנים‬</h2>
+</div>
+<div class="row" style="flex:1; gap:40px; align-items:stretch;">
+<div class="card grow rise" style="--i:0; align-items:center; gap:20px;">
+<h3 style="align-self:stretch;">‫<span class="or">שדה כבוי:</span> הטיפה נופלת‬</h3>
+<div style="position:relative; width:420px; height:280px;">
+<svg aria-label="טיפה נופלת: כוח הכובד כלפי מטה וכוח החיכוך של האוויר כלפי מעלה" style="position:absolute; left:0px; top:0px; width:420px; height:280px;" width="420" height="280" viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="420" height="280" rx="20" fill="#0E1726"/>
+<line x1="210" y1="120" x2="210" y2="45" stroke="#7CF2A8" stroke-width="8"/><path d="M210 22 L192 52 L228 52 Z" fill="#7CF2A8"/>
+<line x1="210" y1="160" x2="210" y2="235" stroke="#F5A030" stroke-width="8"/><path d="M210 258 L192 228 L228 228 Z" fill="#F5A030"/>
+<circle cx="210" cy="140" r="22" fill="#FFD08A"/>
+</svg>
+<p class="lbl ph" style="left:226px; top:50px; width:190px; text-align:left;">6πηrv₁</p>
+<p class="lbl or" style="left:226px; top:210px; width:190px; text-align:left;">mg</p>
+<p class="lbl" style="left:10px; top:125px; width:160px;">v₁ ↓</p>
+</div>
+<p class="eq eqs" style="align-self:stretch;">mg = 6πηr·v₁</p>
+</div>
+<div class="card grow rise" style="--i:1; align-items:center; gap:20px;">
+<h3 style="align-self:stretch;">‫<span class="hl">שדה פועל:</span> הטיפה עולה‬</h3>
+<div style="position:relative; width:420px; height:280px;">
+<svg aria-label="טיפה עולה: כוח חשמלי כלפי מעלה, כוח הכובד וכוח החיכוך כלפי מטה" style="position:absolute; left:0px; top:0px; width:420px; height:280px;" width="420" height="280" viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="420" height="280" rx="20" fill="#0E1726"/>
+<line x1="210" y1="120" x2="210" y2="40" stroke="#9EB6E0" stroke-width="8"/><path d="M210 16 L192 46 L228 46 Z" fill="#9EB6E0"/>
+<line x1="190" y1="160" x2="190" y2="235" stroke="#F5A030" stroke-width="8"/><path d="M190 258 L172 228 L208 228 Z" fill="#F5A030"/>
+<line x1="230" y1="160" x2="230" y2="215" stroke="#7CF2A8" stroke-width="8"/><path d="M230 238 L212 208 L248 208 Z" fill="#7CF2A8"/>
+<circle cx="210" cy="140" r="22" fill="#FFD08A"/>
+</svg>
+<p class="lbl" style="left:226px; top:40px; width:190px; text-align:left; color:#9EB6E0;">qE = qV/d</p>
+<p class="lbl or" style="left:30px; top:210px; width:150px; text-align:right;">mg</p>
+<p class="lbl ph" style="left:252px; top:195px; width:160px; text-align:left;">6πηrv₂</p>
+<p class="lbl" style="left:10px; top:90px; width:160px;">v₂ ↑</p>
+</div>
+<p class="eq eqs" style="align-self:stretch;">qV/d = mg + 6πηr·v₂</p>
+</div>
+</div>
+<p class="note">‫חוק סטוקס: כוח החיכוך על כדור קטן הנע באוויר הוא 6πηrv. η היא הצמיגות של האוויר. הזנחנו את כוח העילוי של האוויר.‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="terminal" class="dark" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫העשרה והעמקה · ניסוי מיליקן‬</p>
+<h2>‫למה הטיפה נעה במהירות קבועה?‬</h2>
+</div>
+<div class="row" style="flex:1; gap:56px; align-items:center;">
+<div class="col" style="flex:1; gap:24px;">
+<p class="rise" style="--i:0;">‫<span class="or"><b>בהתחלה</b></span> המהירות קטנה, החיכוך קטן, והכובד מאיץ את הטיפה.‬</p>
+<p class="rise" style="--i:1;">‫<span class="or"><b>ככל שהיא מאיצה</b></span> כוח החיכוך 6πηrv גדל.‬</p>
+<p class="rise" style="--i:2;">‫<span class="hl"><b>כאשר 6πηrv = mg</b></span> שקול הכוחות אפס: אין תאוצה, והמהירות נשארת קבועה. זו <b>המהירות הסופית</b>.‬</p>
+<p class="tag fragment">‫זמן ההתייצבות האופייני:‬</p>
+<p class="eq key fragment">τ = m / 6πηr = 2ρr² / 9η</p>
+<p class="fragment" style="font-size:28px;">‫המסה גדלה כמו r³ והחיכוך רק כמו r. לכן בטיפה זעירה החיכוך "מנצח" מהר מאוד.‬</p>
+</div>
+<div class="fadein" style="--i:1; position:relative; width:840px; height:600px;">
+<svg aria-label="גרף מהירות כפונקציה של זמן: המהירות עולה במהירות ומתייצבת על המהירות הסופית" style="position:absolute; left:0px; top:0px; width:840px; height:600px;" width="840" height="600" viewBox="0 0 840 600" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="840" height="600" rx="28" fill="#182640"/>
+<line x1="90" y1="520" x2="800" y2="520" stroke="#B9C7D9" stroke-width="3"/>
+<line x1="90" y1="520" x2="90" y2="70" stroke="#B9C7D9" stroke-width="3"/>
+<path d="M800 520 L784 512 L784 528 Z" fill="#B9C7D9"/>
+<path d="M90 60 L82 76 L98 76 Z" fill="#B9C7D9"/>
+<line x1="90" y1="160" x2="800" y2="160" stroke="#7CF2A8" stroke-width="2.5" stroke-dasharray="12 9"/>
+<line x1="200" y1="520" x2="200" y2="292" stroke="#F5A030" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M90.0 520.0 L100.0 488.7 L110.0 460.2 L120.0 434.1 L130.0 410.3 L140.0 388.5 L150.0 368.6 L160.0 350.5 L170.0 334.0 L180.0 318.8 L190.0 305.0 L200.0 292.4 L210.0 280.9 L220.0 270.4 L230.0 260.8 L240.0 252.1 L250.0 244.1 L260.0 236.8 L270.0 230.1 L280.0 224.0 L290.0 218.4 L300.0 213.4 L310.0 208.7 L320.0 204.5 L330.0 200.6 L340.0 197.1 L350.0 193.9 L360.0 190.9 L370.0 188.2 L380.0 185.8 L390.0 183.5 L400.0 181.5 L410.0 179.6 L420.0 177.9 L430.0 176.4 L440.0 174.9 L450.0 173.6 L460.0 172.5 L470.0 171.4 L480.0 170.4 L490.0 169.5 L500.0 168.7 L510.0 167.9 L520.0 167.2 L530.0 166.6 L540.0 166.0 L550.0 165.5 L560.0 165.0 L570.0 164.6 L580.0 164.2 L590.0 163.8 L600.0 163.5 L610.0 163.2 L620.0 162.9 L630.0 162.7 L640.0 162.4 L650.0 162.2 L660.0 162.0 L670.0 161.8 L680.0 161.7 L690.0 161.5 L700.0 161.4 L710.0 161.3 L720.0 161.2 L730.0 161.1 L740.0 161.0 L750.0 160.9 L760.0 160.8 L770.0 160.7 L780.0 160.7 L790.0 160.6" stroke="#F5A030" stroke-opacity="0.3" stroke-width="12" fill="none"/>
+<path d="M90.0 520.0 L100.0 488.7 L110.0 460.2 L120.0 434.1 L130.0 410.3 L140.0 388.5 L150.0 368.6 L160.0 350.5 L170.0 334.0 L180.0 318.8 L190.0 305.0 L200.0 292.4 L210.0 280.9 L220.0 270.4 L230.0 260.8 L240.0 252.1 L250.0 244.1 L260.0 236.8 L270.0 230.1 L280.0 224.0 L290.0 218.4 L300.0 213.4 L310.0 208.7 L320.0 204.5 L330.0 200.6 L340.0 197.1 L350.0 193.9 L360.0 190.9 L370.0 188.2 L380.0 185.8 L390.0 183.5 L400.0 181.5 L410.0 179.6 L420.0 177.9 L430.0 176.4 L440.0 174.9 L450.0 173.6 L460.0 172.5 L470.0 171.4 L480.0 170.4 L490.0 169.5 L500.0 168.7 L510.0 167.9 L520.0 167.2 L530.0 166.6 L540.0 166.0 L550.0 165.5 L560.0 165.0 L570.0 164.6 L580.0 164.2 L590.0 163.8 L600.0 163.5 L610.0 163.2 L620.0 162.9 L630.0 162.7 L640.0 162.4 L650.0 162.2 L660.0 162.0 L670.0 161.8 L680.0 161.7 L690.0 161.5 L700.0 161.4 L710.0 161.3 L720.0 161.2 L730.0 161.1 L740.0 161.0 L750.0 160.9 L760.0 160.8 L770.0 160.7 L780.0 160.7 L790.0 160.6" stroke="#F5A030" stroke-width="5" fill="none" stroke-dasharray="1200" stroke-dashoffset="0">
+<animate attributeName="stroke-dashoffset" from="1200" to="0" dur="2.4s" begin="0.4s"/>
+</path>
+<circle cx="90" cy="520" r="11" fill="#FFD08A"><animateMotion path="M0.0 -0.0 L10.0 -31.3 L20.0 -59.8 L30.0 -85.9 L40.0 -109.7 L50.0 -131.5 L60.0 -151.4 L70.0 -169.5 L80.0 -186.0 L90.0 -201.2 L100.0 -215.0 L110.0 -227.6 L120.0 -239.1 L130.0 -249.6 L140.0 -259.2 L150.0 -267.9 L160.0 -275.9 L170.0 -283.2 L180.0 -289.9 L190.0 -296.0 L200.0 -301.6 L210.0 -306.6 L220.0 -311.3 L230.0 -315.5 L240.0 -319.4 L250.0 -322.9 L260.0 -326.1 L270.0 -329.1 L280.0 -331.8 L290.0 -334.2 L300.0 -336.5 L310.0 -338.5 L320.0 -340.4 L330.0 -342.1 L340.0 -343.6 L350.0 -345.1 L360.0 -346.4 L370.0 -347.5 L380.0 -348.6 L390.0 -349.6 L400.0 -350.5 L410.0 -351.3 L420.0 -352.1 L430.0 -352.8 L440.0 -353.4 L450.0 -354.0 L460.0 -354.5 L470.0 -355.0 L480.0 -355.4 L490.0 -355.8 L500.0 -356.2 L510.0 -356.5 L520.0 -356.8 L530.0 -357.1 L540.0 -357.3 L550.0 -357.6 L560.0 -357.8 L570.0 -358.0 L580.0 -358.2 L590.0 -358.3 L600.0 -358.5 L610.0 -358.6 L620.0 -358.7 L630.0 -358.8 L640.0 -358.9 L650.0 -359.0 L660.0 -359.1 L670.0 -359.2 L680.0 -359.3 L690.0 -359.3 L700.0 -359.4" dur="4s" begin="0.4s" repeatCount="indefinite"/></circle>
+</svg>
+<p class="lbl" style="left:30px; top:40px; width:50px;">v</p>
+<p class="lbl" style="left:770px; top:535px; width:60px;">t</p>
+<p class="lbl ph" style="left:520px; top:110px; width:280px; text-align:right;">‫מהירות סופית‬</p>
+<p class="lbl or" style="left:170px; top:535px; width:60px;">τ</p>
+<p class="lbl" style="left:420px; top:185px; width:370px; text-align:right;">‫כאן נמדדת התנועה בעינית‬</p>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="terminal-numbers" class="dark" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫העשרה והעמקה · סדר גודל‬</p>
+<h2>‫כמה מהר מגיעים למהירות הסופית?‬</h2>
+</div>
+<div class="row" style="gap:28px;">
+<div class="card grow rise" style="--i:0; align-items:center; text-align:center;"><p class="num" style="font-size:72px; direction:ltr;">τ ≈ 10⁻⁵ s</p><p class="txt">‫זמן ההתייצבות: כעשר מיליוניות שנייה‬</p></div>
+<div class="card grow rise" style="--i:1; align-items:center; text-align:center;"><p class="num" style="font-size:72px; direction:ltr;">v ≈ 0.1 mm/s</p><p class="txt">‫המהירות הסופית: v = 2ρgr² / 9η‬</p></div>
+<div class="card grow rise" style="--i:2; align-items:center; text-align:center;"><p class="num" style="font-size:72px; direction:ltr;">vτ ≈ 1 nm</p><p class="txt">‫הדרך עד ההתייצבות: הרבה מתחת למה שהמיקרוסקופ רואה‬</p></div>
+</div>
+<p class="lead fadein" style="--i:4;">‫מדידה בעינית נמשכת <b>כמה שניות</b>, פי מאות אלפים יותר מ-τ. לכן ההנחה של מהירות קבועה <span class="hl"><b>מוצדקת לגמרי</b></span>.‬</p>
+<div class="row" style="flex:1; gap:28px; align-items:stretch;">
+<div class="card grow fragment" style="flex-direction:row-reverse; gap:28px; align-items:center;">
+<div class="col" style="flex:1; gap:8px;"><h3>‫הסתייגות 1: תנועה בראונית‬</h3><p class="txt">‫התנגשויות עם מולקולות האוויר מרעידות את הטיפה. הממוצע לא משתנה, אבל המדידות מתפזרות. לכן מודדים כמה פעמים.‬</p></div>
+<svg aria-label="טיפה רועדת בתנועה בראונית" style="width:180px; height:150px;" width="180" height="150" viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="180" height="150" rx="16" fill="#0E1726"/>
+<g fill="#5F82B3"><circle cx="30" cy="30" r="4"/><circle cx="150" cy="40" r="4"/><circle cx="40" cy="120" r="4"/><circle cx="140" cy="115" r="4"/><circle cx="95" cy="22" r="4"/><circle cx="20" cy="78" r="4"/><circle cx="162" cy="80" r="4"/></g>
+<circle cx="90" cy="75" r="14" fill="#FFD08A"><animateMotion path="M0 0 L14 -9 L6 -22 L22 -16 L30 -4 L18 8 L28 20 L12 26 L-4 18 L-16 24 L-24 10 L-12 2 L-26 -8 L-14 -20 L-2 -12 L0 0" dur="3.2s" begin="0s" repeatCount="indefinite"/></circle>
+</svg>
+</div>
+<div class="card grow fragment">
+<h3>‫הסתייגות 2: תיקון לחוק סטוקס‬</h3>
+<p class="txt">‫בטיפה זעירה מאוד, שגודלה מתקרב למרחק הממוצע בין התנגשויות של מולקולות האוויר, החיכוך קטן מעט ממה שסטוקס צופה. מיליקן תיקן זאת (תיקון קנינגהם). בתיכון אפשר להזניח.‬</p>
+</div>
+</div>
+<p class="note">‫החישוב לטיפה ברדיוס r ≈ 1 µm, עם ρ ≈ 900 kg/m³ ו-η ≈ ‎1.8×10⁻⁵ Pa·s.‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="millikan-task" class="alt" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫עכשיו אצלנו · המערכת שבכיתה‬</p>
+<h2>‫צופים, מצלמים, מודדים‬</h2>
+</div>
+<div class="row" style="gap:28px;">
+<div class="card grow rise" style="--i:0;"><p class="num">1</p><h3>‫צופים בעינית‬</h3><p class="txt">‫כל אחד בתורו מוצא טיפה ועוקב אחריה‬</p></div>
+<div class="card grow rise" style="--i:1;"><p class="num">2</p><h3>‫מצלמים‬</h3><p class="txt">‫מצלמים את שדה הראייה כמה מחזורי נפילה ועלייה‬</p></div>
+<div class="card grow rise" style="--i:2;"><p class="num">3</p><h3>‫מודדים מהסרטון‬</h3><p class="txt">‫את t₁ ו-t₂ על פני מרחק ידוע s בסקאלה‬</p></div>
+<div class="card grow rise" style="--i:3;"><p class="num">4</p><h3>‫מחשבים q‬</h3><p class="txt">‫לכל טיפה, ומחפשים את המכנה המשותף‬</p></div>
+</div>
+<table class="fadein" style="--i:4; font-size:28px; width:1664px;">
+<tr><th style="width:15%;">q [C]</th><th style="width:15%;">r [m]</th><th style="width:15%;">V [V]</th><th style="width:15%;">t₂ [s]</th><th style="width:15%;">t₁ [s]</th><th style="width:15%;">s [m]</th><th style="width:10%;">‫טיפה‬</th></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td><td>2</td></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td><td>3</td></tr>
+</table>
+<p class="note">‫טיפ: מדדו כמה פעמים את אותה טיפה. ממוצע של כמה זמנים מקטין את השגיאה של עצירת השעון.‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="processing" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫עיבוד המדידות‬</p>
+<h2>‫מזמנים למטען, בארבעה צעדים‬</h2>
+</div>
+<div class="col" style="gap:28px;">
+<div class="row" style="gap:28px;">
+<div class="card grow rise" style="--i:0; gap:16px;"><p class="tag">‫צעד 1 · מהירויות‬</p><p class="eq eqs">v₁ = s / t₁ ,  v₂ = s / t₂</p></div>
+<div class="card grow rise" style="--i:1; gap:16px;"><p class="tag">‫צעד 2 · רדיוס הטיפה (מהנפילה)‬</p><p class="eq eqs">r = √( 9ηv₁ / 2ρg )</p></div>
+</div>
+<div class="row" style="gap:28px;">
+<div class="card grow rise" style="--i:2; gap:16px;"><p class="tag">‫צעד 3 · המטען‬</p><p class="eq eqs key">q = 6πηr (v₁ + v₂) · d / V</p></div>
+<div class="card grow rise" style="--i:3; gap:16px;"><p class="tag">‫צעד 4 · מכנה משותף‬</p><p style="font-size:32px; line-height:1.4;">‫האם כל ערכי q שקיבלנו הם <b>כפולות שלמות של אותו מספר?</b>‬</p></div>
+</div>
+</div>
+<div class="row fadein" style="--i:5; gap:24px; flex-wrap:wrap;">
+<p class="small" style="flex:1;">‫<b>η</b> (צמיגות האוויר) ≈ ‎1.8×10⁻⁵ Pa·s‬</p>
+<p class="small" style="flex:1;">‫<b>ρ</b> (צפיפות השמן) = [לפי המערכת שלנו]‬</p>
+<p class="small" style="flex:1;">‫<b>d</b> (מרחק בין הלוחות) = [לפי המערכת שלנו]‬</p>
+<p class="small" style="flex:1;"><b>g</b> = 9.8 m/s²</p>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="quantization" class="dark" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫מה מגלים?‬</p>
+<h2>‫המטען מגיע רק ב"מנות"‬</h2>
+</div>
+<div class="fadein" style="--i:0; position:relative; width:1664px; height:330px;">
+<svg class="fragment" aria-label="קווים מקווקווים בכל כפולה של 1.6 כפול 10 בחזקת מינוס 19 קולון" style="position:absolute; left:0px; top:0px; width:1664px; height:330px;" width="1664" height="330" viewBox="0 0 1664 330" xmlns="http://www.w3.org/2000/svg">
+<g stroke="#7CF2A8" stroke-width="2.5" stroke-dasharray="10 8" stroke-opacity="0.8">
+<line x1="308" y1="110" x2="308" y2="250"/><line x1="556" y1="110" x2="556" y2="250"/><line x1="804" y1="110" x2="804" y2="250"/><line x1="1052" y1="110" x2="1052" y2="250"/><line x1="1300" y1="110" x2="1300" y2="250"/><line x1="1548" y1="110" x2="1548" y2="250"/>
+</g>
+</svg>
+<svg aria-label="דוגמה להמחשה: ערכי מטען של טיפות שונות על ציר, מתקבצים סביב כפולות של מספר אחד" style="position:absolute; left:0px; top:0px; width:1664px; height:330px;" width="1664" height="330" viewBox="0 0 1664 330" xmlns="http://www.w3.org/2000/svg">
+<line x1="60" y1="250" x2="1620" y2="250" stroke="#B9C7D9" stroke-width="3"/>
+<g fill="#F5A030">
+<circle cx="300" cy="225" r="12"/><circle cx="313" cy="198" r="12"/><circle cx="317" cy="171" r="12"/>
+<circle cx="548" cy="225" r="12"/><circle cx="567" cy="198" r="12"/><circle cx="559" cy="171" r="12"/>
+<circle cx="789" cy="225" r="12"/><circle cx="813" cy="198" r="12"/><circle cx="806" cy="171" r="12"/><circle cx="828" cy="144" r="12"/>
+<circle cx="1037" cy="225" r="12"/><circle cx="1062" cy="198" r="12"/><circle cx="1071" cy="171" r="12"/>
+<circle cx="1292" cy="225" r="12"/><circle cx="1316" cy="198" r="12"/>
+<circle cx="1540" cy="225" r="12"/><circle cx="1564" cy="198" r="12"/>
+</g>
+<g fill="#B9C7D9"><rect x="58" y="244" width="4" height="14"/></g>
+</svg>
+<p class="lbl" style="left:20px; top:270px; width:80px;">0</p>
+<p class="lbl ph" style="left:258px; top:270px; width:100px;">1e</p>
+<p class="lbl ph" style="left:506px; top:270px; width:100px;">2e</p>
+<p class="lbl ph" style="left:754px; top:270px; width:100px;">3e</p>
+<p class="lbl ph" style="left:1002px; top:270px; width:100px;">4e</p>
+<p class="lbl ph" style="left:1250px; top:270px; width:100px;">5e</p>
+<p class="lbl ph" style="left:1498px; top:270px; width:100px;">6e</p>
+<p class="lbl" style="left:1100px; top:10px; width:560px; text-align:right;">‫דוגמה להמחשה, לא מדידות אמיתיות‬</p>
+</div>
+<div class="row" style="flex:1; gap:56px; align-items:center;">
+<p class="fragment glow" style="font-family:Georgia, 'Times New Roman', serif; font-style:italic; font-size:120px; color:var(--phos); direction:ltr; min-width:max-content;">q = n·e</p>
+<div class="col fragment" style="flex:1; gap:16px;">
+<p>‫<b>e ≈ ‎1.6×10⁻¹⁹ C</b>: מטען היסוד, המטען של אלקטרון אחד.‬</p>
+<p class="small">‫מיליקן, 1913: ‎1.59×10⁻¹⁹ C. היום, בהגדרה: ‎1.602176634×10⁻¹⁹ C.‬</p>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="mass" class="alt" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫מחברים את שני הניסויים‬</p>
+<h2>‫עכשיו אפשר לשקול את האלקטרון‬</h2>
+</div>
+<div class="row" style="flex:1; gap:32px; align-items:center;">
+<div class="card grow rise" style="--i:0; padding:40px; align-items:center; text-align:center;">
+<p class="tag">‫תומפסון‬</p>
+<p style="font-family:Georgia, serif; font-style:italic; font-size:40px; direction:ltr;">e/m</p>
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:60px; font-weight:800; direction:ltr; color:var(--ink);">‎1.76×10¹¹</p>
+<p class="txt">C/kg</p>
+</div>
+<p class="rise" style="--i:1; font-size:40px; font-weight:700; color:var(--soft); width:80px; text-align:center;">‫וגם‬</p>
+<div class="card grow rise" style="--i:2; padding:40px; align-items:center; text-align:center;">
+<p class="tag">‫מיליקן‬</p>
+<p style="font-family:Georgia, serif; font-style:italic; font-size:40px; direction:ltr;">e</p>
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:60px; font-weight:800; direction:ltr; color:var(--ink);">‎1.60×10⁻¹⁹</p>
+<p class="txt">C</p>
+</div>
+<p class="fragment" style="font-size:80px; font-weight:300; color:var(--soft); width:80px; text-align:center;">=</p>
+<div class="card grow fragment" style="padding:40px; align-items:center; text-align:center; border:3px solid var(--phosd); background:#E3F3E8;">
+<p class="tag" style="color:var(--phosd);">‫מסת האלקטרון‬</p>
+<p style="font-family:Georgia, serif; font-style:italic; font-size:40px; direction:ltr;">m = e ÷ (e/m)</p>
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-size:60px; font-weight:800; direction:ltr; color:var(--phosd);">‎9.11×10⁻³¹</p>
+<p class="txt">kg</p>
+</div>
+</div>
+<p class="lead fragment" style="text-align:center;">‫בערך <b>1/1836</b> ממסת הפרוטון. אפשרות ב' ניצחה: <b>המסה קטנה מאוד</b>.‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="summary" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫סיכום‬</p>
+<h2>‫מה כל ניסוי תרם‬</h2>
+</div>
+<table class="fadein" style="--i:0; font-size:30px; width:1664px;">
+<tr><th style="width:46%;">‫מה למדנו‬</th><th style="width:20%;">‫מה נמדד‬</th><th style="width:12%;">‫שנה‬</th><th style="width:22%;">‫ניסוי‬</th></tr>
+<tr><td>‫נעות בקו ישר, מוסטות במגנט, מטען שלילי‬</td><td>‫תכונות הקרן‬</td><td>1858–1895</td><td>‫קרניים קתודיות‬</td></tr>
+<tr><td>‫חלקיק קל מאוד שנמצא בכל האטומים‬</td><td>q/m</td><td>1897</td><td>‫תומפסון‬</td></tr>
+<tr><td>‫המטען מקוונטט: q = n·e‬</td><td>q</td><td>1909</td><td>‫מיליקן‬</td></tr>
+<tr><td>‫מסת האלקטרון ≈ ‎9.11×10⁻³¹ kg‬</td><td>m</td><td></td><td>‫שניהם יחד‬</td></tr>
+</table>
+<div class="row" style="gap:28px;">
+<p class="callout grow rise" style="--i:1;">‫<b>הרעיון המשותף:</b> לא רואים את החלקיק עצמו. מודדים איך הוא <b>נע</b> בשדות, ומהתנועה מסיקים את תכונותיו.‬</p>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="our-lab" class="dark" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫הכנה למעבדה · שיעור הבא‬</p>
+<h2>‫אותה שאלה, שיטה אחרת: מודדים e/m‬</h2>
+</div>
+<div class="row" style="gap:40px; align-items:stretch;">
+<div class="card grow rise" style="--i:0; padding:44px; gap:20px;">
+<p class="tag">‫תומפסון, 1897‬</p>
+<p style="font-size:32px;">‫<b>המהירות</b> נקבעת בבורר מהירויות: v = E/B‬</p>
+<p style="font-size:32px;">‫<b>שני שדות</b> ניצבים, חשמלי ומגנטי‬</p>
+<p style="font-size:32px;">‫מודדים <b>הסטה</b> של נקודה על המסך‬</p>
+</div>
+<div class="card grow rise" style="--i:1; padding:44px; gap:20px; border:3px solid var(--phos);">
+<p class="tag" style="color:var(--phos);">‫אצלנו‬</p>
+<p style="font-size:32px;">‫<b>המהירות</b> נקבעת במתח המאיץ: qV = ½mv²‬</p>
+<p style="font-size:32px;">‫<b>שדה מגנטי אחד</b>, אחיד, מסלילי הלמהולץ‬</p>
+<p style="font-size:32px;">‫רואים את <b>כל המסלול</b> כקו זוהר על המסך‬</p>
+</div>
+</div>
+<p class="lead fragment">‫שאלה: למה לתומפסון היה צריך שדה חשמלי נוסף, ולנו לא?‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="emission" class="alt" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫הכנה למעבדה · השפופרת שלנו‬</p>
+<h2>‫מאיפה באים האלקטרונים?‬</h2>
+</div>
+<div class="fadein" style="--i:0; background:#FBF9F4; border-radius:24px; border:2px solid #DDD4C2; padding:20px; display:flex; justify-content:center;">
+<img src="img/74446ac64b7a.png" alt="‫מעגל החיבור: ספק מתח גבוה עם יציאת AC לחימום חוט הלהט ויציאות מתח גבוה ישר לקתודה ולאנודה‬" style="width:1080px; height:380px; object-fit:contain;">
+</div>
+<div class="row" style="gap:28px;">
+<div class="col grow rise" style="--i:1; gap:8px;"><h3>‫<span class="or">1. אפקט תרמיוני</span>‬</h3><p class="small" style="font-size:26px;">‫זרם AC מחמם את הקתודה. חלק מהאלקטרונים מקבלים די אנרגיה כדי לעבור את אנרגיית המילוט ולצאת מהמתכת.‬</p></div>
+<div class="col grow rise" style="--i:2; gap:8px;"><h3>‫<span class="or">2. האצה</span>‬</h3><p class="small" style="font-size:26px;">‫מתח גבוה ישר בין הקתודה (−) לאנודה (+) מאיץ אותם. למה AC לחימום? חימום תלוי בעוצמת הזרם, לא בכיוונו.‬</p></div>
+<div class="col grow rise" style="--i:3; gap:8px;"><h3>‫<span class="hl">3. פס ולא חור</span>‬</h3><p class="small" style="font-size:26px;">‫הם יוצאים דרך פתח צר, ויוצרים יריעה של אלקטרונים. החיתוך שלה עם המסך הוא קו זוהר לאורך כל המסלול.‬</p></div>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="our-theory" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫הכנה למעבדה · התאוריה‬</p>
+<h2>‫מתח מאיץ + שדה מגנטי = מעגל‬</h2>
+</div>
+<div class="col" style="width:780px; align-self:flex-end; gap:20px;">
+<p class="tag rise" style="--i:0;">‫(1) שימור אנרגיה בהאצה‬</p>
+<p class="eq eqs rise" style="--i:1;">qV = ½ m v²</p>
+<p class="tag rise" style="--i:2;">‫(2) הכוח המגנטי הוא הכוח הצנטריפטלי‬</p>
+<p class="eq eqs rise" style="--i:3;">qvB = m v² / R</p>
+<p class="tag fragment">‫(3) מציבים את v, מעלים בריבוע:‬</p>
+<p class="eq key fragment">B² = (2m / qR²) · V</p>
+<p class="fragment" style="font-size:28px;">‫קבוע R, משנים V ומודדים B: <b>B² מול V הוא קו ישר</b>, והשיפוע שלו 2m/(qR²).‬</p>
+</div>
+<iframe style="position:absolute; left:128px; top:300px; width:820px; height:620px;" sandbox="allow-scripts" title="הדמיה" srcdoc="<!DOCTYPE html>
+<html><head><meta charset=&quot;utf-8&quot;><style>
+html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+canvas{display:block;width:820px;height:620px}
+</style></head><body><canvas id=&quot;c&quot;></canvas>
+<script>
+var W=820,H=620,c=document.getElementById('c'),d=window.devicePixelRatio||1;
+c.width=W*d;c.height=H*d;var g=c.getContext('2d');g.scale(d,d);
+var OX=40,OY=150,S=40,SW=10,em=1.76e11,t0=performance.now();
+function st(now){var T=((now-t0)/1000)%16,V,B,txt;
+ if(T<8){var f=T<4?T/4:(8-T)/4;V=2500+2000*f;B=0.002;txt='מגדילים את V: הרדיוס גדל';}
+ else{var u=T-8,f=u<4?u/4:(8-u)/4;V=3500;B=0.0015+0.0015*f;txt='מגדילים את B: הרדיוס קטן';}
+ return {V:V,B:B,txt:txt};}
+function frame(now){var s=st(now),R=Math.sqrt(2*s.V/em)/s.B*100;
+ g.clearRect(0,0,W,H);
+ g.fillStyle='#0E1726';g.beginPath();g.roundRect?g.roundRect(0,0,W,H,28):g.rect(0,0,W,H);g.fill();
+ g.fillStyle='#132A20';g.fillRect(OX,OY,SW*S,SW*S);
+ g.strokeStyle='rgba(124,242,168,.18)';g.lineWidth=1.5;
+ for(var i=0;i<=SW;i++){g.beginPath();g.moveTo(OX+i*S,OY);g.lineTo(OX+i*S,OY+SW*S);g.stroke();g.beginPath();g.moveTo(OX,OY+i*S);g.lineTo(OX+SW*S,OY+i*S);g.stroke();}
+ g.save();g.beginPath();g.rect(OX,OY,SW*S,SW*S);g.clip();
+ g.strokeStyle='rgba(124,242,168,.35)';g.lineWidth=14;g.beginPath();g.arc(OX,OY+R*S,R*S,-Math.PI/2,0.2);g.stroke();
+ g.strokeStyle='#B8FFD0';g.lineWidth=4;g.beginPath();g.arc(OX,OY+R*S,R*S,-Math.PI/2,0.2);g.stroke();
+ g.fillStyle='#FFD08A';for(var k=0;k<5;k++){var a=-Math.PI/2+(((now/1800)+k/5)%1)*1.7;g.beginPath();g.arc(OX+R*S*Math.cos(a),OY+R*S+R*S*Math.sin(a),6,0,7);g.fill();}
+ g.restore();
+ g.strokeStyle='rgba(242,239,230,.6)';g.setLineDash([8,6]);g.lineWidth=2;g.beginPath();g.moveTo(OX,OY);g.lineTo(OX,Math.min(OY+R*S,OY+SW*S));g.stroke();g.setLineDash([]);
+ g.fillStyle='#F5A030';g.fillRect(OX-30,OY-10,30,20);
+ g.textAlign='right';g.direction='rtl';g.font='bold 28px Arial';g.fillStyle='#F2EFE6';g.fillText(s.txt,W-30,60);
+ g.direction='ltr';g.textAlign='left';var px=OX+SW*S+30;
+ g.font='26px Arial';g.fillStyle='#B9C7D9';g.fillText('V',px,200);g.fillText('B',px,320);g.fillText('R',px,440);
+ g.font='bold 40px Arial';g.fillStyle='#F5A030';g.fillText((s.V/1000).toFixed(2)+' kV',px,245);
+ g.fillStyle='#7CF2A8';g.fillText((s.B*1000).toFixed(2)+' mT',px,365);
+ g.fillStyle='#F2EFE6';g.fillText(R.toFixed(1)+' cm',px,485);
+ g.font='24px Arial';g.fillStyle='#B9C7D9';g.textAlign='right';g.direction='rtl';g.fillText('משבצת = 1 cm',OX+SW*S,OY+SW*S+40);
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>"></iframe>
+
+</section>
+</div>
+<div class="slot"><section id="radius" class="alt" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫הכנה למעבדה · מדידת R‬</p>
+<h2>‫איך מוצאים רדיוס מנקודה אחת על המסך?‬</h2>
+</div>
+<div class="row" style="flex:1; gap:56px; align-items:center;">
+<div class="col" style="flex:1; gap:24px;">
+<p class="rise" style="--i:0;">‫המסלול יוצא מהראשית (0,0) במהירות אופקית, ולכן מרכז המעגל על הציר האנכי, בנקודה (0, r).‬</p>
+<p class="tag rise" style="--i:1;">‫משוואת המעגל:‬</p>
+<p class="eq eqs rise" style="--i:2;">x² + (y − r)² = r²</p>
+<p class="fragment">‫פותחים סוגריים, r² מצטמצם:‬</p>
+<p class="eq eqs fragment">x² + y² − 2yr = 0</p>
+<p class="eq key fragment">r = (x² + y²) / 2y</p>
+<p class="fragment" style="font-size:28px;">‫מספיק לקרוא נקודה אחת <b>(x, y)</b> שהקרן עוברת בה על רשת המסך.‬</p>
+</div>
+<div class="fadein" style="--i:1; position:relative; width:620px; height:620px;">
+<svg aria-label="רשת המסך: קשת מעגל היוצאת מהראשית, נקודה עליה עם שיעורים x ו-y, ומרכז המעגל על הציר האנכי" style="position:absolute; left:0px; top:0px; width:620px; height:620px;" width="620" height="620" viewBox="0 0 620 620" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="620" height="620" rx="28" fill="#0E1726"/>
+<rect x="60" y="60" width="500" height="500" fill="#132A20"/>
+<g stroke="#7CF2A8" stroke-opacity="0.18" stroke-width="1.5">
+<line x1="110" y1="60" x2="110" y2="560"/><line x1="160" y1="60" x2="160" y2="560"/><line x1="210" y1="60" x2="210" y2="560"/><line x1="260" y1="60" x2="260" y2="560"/><line x1="310" y1="60" x2="310" y2="560"/><line x1="360" y1="60" x2="360" y2="560"/><line x1="410" y1="60" x2="410" y2="560"/><line x1="460" y1="60" x2="460" y2="560"/><line x1="510" y1="60" x2="510" y2="560"/>
+<line x1="60" y1="110" x2="560" y2="110"/><line x1="60" y1="160" x2="560" y2="160"/><line x1="60" y1="210" x2="560" y2="210"/><line x1="60" y1="260" x2="560" y2="260"/><line x1="60" y1="310" x2="560" y2="310"/><line x1="60" y1="360" x2="560" y2="360"/><line x1="60" y1="410" x2="560" y2="410"/><line x1="60" y1="460" x2="560" y2="460"/><line x1="60" y1="510" x2="560" y2="510"/>
+</g>
+<path d="M60 60 A400 400 0 0 1 400 249" stroke="#7CF2A8" stroke-opacity="0.35" stroke-width="14" fill="none"/>
+<path d="M60 60 A400 400 0 0 1 400 249" stroke="#B8FFD0" stroke-width="4" fill="none"/>
+<line x1="60" y1="60" x2="60" y2="460" stroke="#F2EFE6" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="8 6"/>
+<circle cx="60" cy="460" r="8" fill="#F2EFE6"/>
+<line x1="60" y1="460" x2="314" y2="151" stroke="#F2EFE6" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="8 6"/>
+<line x1="60" y1="249" x2="400" y2="249" stroke="#F5A030" stroke-width="3" stroke-dasharray="6 6"/>
+<line x1="400" y1="60" x2="400" y2="249" stroke="#F5A030" stroke-width="3" stroke-dasharray="6 6"/>
+<circle cx="400" cy="249" r="11" fill="#F5A030"/>
+<circle cx="60" cy="60" r="8" fill="#FFD08A"/>
+</svg>
+<p class="lbl or" style="left:200px; top:10px; width:120px;">x</p>
+<p class="lbl or" style="left:410px; top:135px; width:60px;">y</p>
+<p class="lbl" style="left:410px; top:260px; width:150px;">(x, y)</p>
+<p class="lbl" style="left:70px; top:470px; width:160px; text-align:left;">‫מרכז (0, r)‬</p>
+<p class="lbl" style="left:200px; top:300px; width:60px;">r</p>
+<p class="lbl" style="left:0px; top:20px; width:110px;">(0,0)</p>
+</div>
+</div>
+
+</section>
+</div>
+<div class="slot"><section id="checklist" data-transition="fade">
+<div class="hd">
+<p class="eyebrow">‫הכנה למעבדה · לפני שמדליקים‬</p>
+<h2>‫מה צריך לזכור בשיעור הבא‬</h2>
+</div>
+<div class="col" style="gap:28px;">
+<div class="row" style="gap:28px;">
+<div class="card grow rise" style="--i:0; flex-direction:row-reverse; gap:20px; align-items:flex-start;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--beamd); width:48px; height:48px;"><path d="M14 7a5 5 0 017-3l-3 3 2 2 3-3a5 5 0 01-7 6l-9 9-3-3 9-9a5 5 0 011-2z"/></svg><div class="col" style="gap:8px; flex:1;"><h3>‫חיבורים‬</h3><p class="txt">‫AC לחימום בלבד. ההדק השלילי של המתח הגבוה לכניסה המשותפת עם סימן "−".‬</p></div></div>
+<div class="card grow rise" style="--i:1; flex-direction:row-reverse; gap:20px; align-items:flex-start; border:3px solid var(--beamd);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--beamd); width:48px; height:48px;"><path d="M12 3L2 21h20zM12 10v5M12 18v.5"/></svg><div class="col" style="gap:8px; flex:1;"><h3>‫אזהרה: עד 4.5 kV‬</h3><p class="txt">‫מתח מאיץ גבוה יותר עלול לגרום נזק לנורה.‬</p></div></div>
+</div>
+<div class="row" style="gap:28px;">
+<div class="card grow rise" style="--i:2; flex-direction:row-reverse; gap:20px; align-items:flex-start;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--phosd); width:48px; height:48px;"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c6 6 6 14 0 20M12 2c-6 6-6 14 0 20"/></svg><div class="col" style="gap:8px; flex:1;"><h3>‫זרם בשני הכיוונים‬</h3><p class="txt">‫שדה כדור הארץ מתווסף בכיוון אחד ומופחת בשני. הממוצע Ī מבטל אותו בקירוב: B = k·Ī.‬</p></div></div>
+<div class="card grow rise" style="--i:3; flex-direction:row-reverse; gap:20px; align-items:flex-start;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--phosd); width:48px; height:48px;"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><div class="col" style="gap:8px; flex:1;"><h3>‫גרף ותוצאה‬</h3><p class="txt">‫B² מול V, קו ישר. מהשיפוע: e/m = 2 / (שיפוע · R²).‬</p></div></div>
+</div>
+</div>
+<p class="note fadein" style="--i:5;">‫את הקבוע k של הסלילים ואת מקור השדה של סלילי הלמהולץ נלמד בשיעורים הקרובים. בינתיים מתייחסים ל-B כאל שדה אחיד שאנחנו שולטים בו.‬</p>
+
+</section>
+</div>
+<div class="slot"><section id="close" class="dark" style="justify-content:center;">
+<p class="eyebrow rise" style="--i:0;">‫לשיעור הבא‬</p>
+<h1 class="rise glow" style="--i:1; font-size:96px;">‫נמדוד בעצמנו את מה שתומפסון מדד ב-1897‬</h1>
+<div class="row" style="gap:28px;">
+<div class="card grow rise" style="--i:2;"><p class="tag">‫להביא‬</p><p class="txt">‫את המדידות שעיבדנו היום מניסוי מיליקן‬</p></div>
+<div class="card grow rise" style="--i:3;"><p class="tag">‫לקרוא‬</p><p class="txt">‫את התדריך של הניסוי ואת שאלות ההכנה‬</p></div>
+<div class="card grow rise" style="--i:4;"><p class="tag">‫לחשוב‬</p><p class="txt">‫אם נקבל e/m, ויש לנו e ממיליקן, מה עוד נוכל לחשב?‬</p></div>
+</div>
+
+</section>
+</div></main>
+<nav id="bar" aria-label="ניווט במצגת"><button id="p" aria-label="הקודם">→</button><span id="n"></span><button id="x" aria-label="הבא">←</button><button id="f">מסך מלא</button><a href="../index.html">חזרה לאתר</a></nav>
+<script>
+const S=[...document.querySelectorAll('.slot')],D=document.getElementById('deck');let i=Math.min(S.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1)),k=0;
+document.querySelectorAll('section').forEach((s,n)=>{s.removeAttribute('hidden');s.style.counterSet='page '+(n+1)});
+const steps=s=>{const e=[...s.querySelectorAll('.fragment,[data-step]')],g=[];const key=x=>x.dataset.fragmentIndex??x.dataset.step;const nums=[...new Set(e.map(key).filter(v=>v!=null))].sort((a,b)=>a-b);nums.forEach(v=>g.push(e.filter(x=>key(x)==v)));e.filter(x=>key(x)==null).forEach(x=>g.push([x]));return g};
+function show(n,end){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j==i));const g=steps(S[i]);k=end?g.length:0;g.forEach((a,j)=>a.forEach(e=>e.classList.toggle('visible',j<k)));document.getElementById('n').textContent=(i+1)+' / '+S.length;history.replaceState(null,'','#'+(i+1))}
+function next(){const g=steps(S[i]);if(k<g.length){g[k].forEach(e=>e.classList.add('visible'));k++}else if(i<S.length-1)show(i+1)}
+function prev(){const g=steps(S[i]);if(k>0){k--;g[k].forEach(e=>e.classList.remove('visible'))}else if(i>0)show(i-1,true)}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);D.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);addEventListener('keydown',e=>{if(e.target.closest?.('#bar')&&(e.key==' '||e.key=='Enter'))return;if(['ArrowLeft','PageDown',' ','Enter','ArrowDown'].includes(e.key)){e.preventDefault();next()}else if(['ArrowRight','PageUp','ArrowUp'].includes(e.key)){e.preventDefault();prev()}else if(e.key=='Home')show(0);else if(e.key=='End')show(S.length-1)});
+D.addEventListener('click',e=>{if(!e.target.closest('a'))next()});p.onclick=prev;x.onclick=next;f.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();fit();show(i);
+</script></body></html>

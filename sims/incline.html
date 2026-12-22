@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>סימולציה: מערכת דו-גופית עם מישור משופע</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{
+  --bg:#e9eef1; --card:#f8fafb; --fg:#13232f; --muted:#56666f; --line:#c4d0d7; --grid:#dbe4e9;
+  --body:#cdd7dd; --hatch:#8fa0ab; --canvas:#fdfefe;
+  --blue:#2563a8; --onblue:#ffffff; --amber:#e08a00; --onamber:#1d1400; --red:#c62f2f;
+  --accent:#13232f; --accent-fg:#f8fafb;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a22; --card:#16242e; --fg:#e4edf2; --muted:#93a4b0; --line:#2a3d4a; --grid:#21333e;
+    --body:#2a3c48; --hatch:#5b6f7c; --canvas:#101d26;
+    --blue:#5aa2e8; --onblue:#0b1a26; --amber:#f0a730; --onamber:#1d1400; --red:#f0625f;
+    --accent:#e4edf2; --accent-fg:#0f1a22;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a22; --card:#16242e; --fg:#e4edf2; --muted:#93a4b0; --line:#2a3d4a; --grid:#21333e;
+  --body:#2a3c48; --hatch:#5b6f7c; --canvas:#101d26;
+  --blue:#5aa2e8; --onblue:#0b1a26; --amber:#f0a730; --onamber:#1d1400; --red:#f0625f;
+  --accent:#e4edf2; --accent-fg:#0f1a22;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.5;}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 28px;}
+h1{margin:0 0 4px;font-size:26px;font-weight:700;letter-spacing:-0.01em;}
+.sub{margin:0 0 16px;color:var(--muted);max-width:70ch;}
+.layout{display:flex;flex-direction:column;gap:14px;}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+.panel h2{margin:0 0 10px;font-size:16px;font-weight:600;}
+canvas{display:block;width:100%;background:var(--canvas);border-radius:6px;border:1px solid var(--line);}
+#scene{aspect-ratio:16/9;}
+#graph{aspect-ratio:16/9;cursor:crosshair;touch-action:pan-y;}
+@media (max-width:600px){ #scene{aspect-ratio:4/3;} #graph{aspect-ratio:4/3;} }
+@media (min-width:980px){
+  .layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start;}
+  .main,.side{display:flex;flex-direction:column;gap:14px;min-width:0;}
+}
+@media (max-width:979px){
+  .main,.side{display:contents;}
+  #pScene{order:1;} #pActions{order:2;} #pRead{order:3;} #pGraph{order:4;} #pCtrl{order:5;}
+}
+.btns{display:flex;gap:8px;flex-wrap:wrap;}
+.btn{font:inherit;font-weight:600;padding:9px 18px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;}
+.btn:hover:not(:disabled){border-color:var(--fg);}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);min-width:96px;}
+.btn.danger{color:var(--red);border-color:var(--red);}
+.btn.small{padding:4px 10px;font-size:13px;font-weight:500;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:12px;}
+.row label{color:var(--muted);font-size:14px;}
+select,input[type=number]{font:inherit;color:var(--fg);background:var(--canvas);border:1px solid var(--line);border-radius:6px;padding:4px 8px;}
+input[type=number]{width:72px;direction:ltr;text-align:center;}
+.ctrl{padding:8px 0;border-top:1px solid var(--grid);}
+.ctrl:first-of-type{border-top:0;padding-top:0;}
+.ctrl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;}
+.ctrl-top label{font-weight:500;}
+.val{display:inline-flex;align-items:center;gap:6px;}
+.unit{color:var(--muted);font-size:13px;min-width:28px;direction:ltr;text-align:left;}
+input[type=range]{width:100%;direction:ltr;accent-color:var(--blue);margin:4px 0 0;}
+.presets{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+.note{margin:10px 0 0;font-size:13px;color:var(--muted);}
+.status{padding:10px 12px;border-radius:8px;background:var(--bg);font-size:14px;line-height:1.55;margin-bottom:10px;min-height:3.4em;}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.stat{background:var(--bg);border-radius:8px;padding:7px 10px;}
+.stat .k{font-size:12.5px;color:var(--muted);}
+.stat .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;text-align:right;}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:5px;}
+.legend-note{font-size:13px;color:var(--muted);margin:8px 0 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>מערכת דו-גופית עם מישור משופע</h1>
+  <p class="sub">גוף m₁ על מישור משופע מחוספס, וגוף m₂ תלוי מעל גלגלת. קבעו מסות, זווית וחיכוך, שחררו את המערכת, וקטעו את החוט ברגע שתבחרו.</p>
+
+  <div class="layout">
+    <div class="main">
+      <section class="panel" id="pScene">
+        <canvas id="scene" role="img" aria-label="סימולציה של גוף על מישור משופע המחובר בחוט לגוף תלוי"></canvas>
+      </section>
+      <section class="panel" id="pGraph">
+        <h2>גרף מהירות–זמן</h2>
+        <canvas id="graph" role="img" aria-label="גרף מהירות של שני הגופים כפונקציה של הזמן"></canvas>
+        <p class="legend-note">העבירו את העכבר (או האצבע) על הגרף כדי לקרוא את המהירויות בכל רגע.</p>
+      </section>
+    </div>
+
+    <div class="side">
+      <section class="panel" id="pActions">
+        <div class="btns">
+          <button class="btn primary" id="startBtn">התחל</button>
+          <button class="btn danger" id="cutBtn">חתוך את החוט</button>
+          <button class="btn" id="resetBtn">אפס</button>
+        </div>
+        <div class="row">
+          <label for="autoCut">קטיעה אוטומטית בזמן</label>
+          <span class="val"><input type="number" id="autoCut" min="0" max="60" step="0.1" value="0"><span class="unit">s</span></span>
+          <span class="unit" style="min-width:0">(0 = כבוי)</span>
+        </div>
+        <div class="row">
+          <label for="speed">מהירות הסימולציה</label>
+          <select id="speed">
+            <option value="1">רגילה (×1)</option>
+            <option value="0.5">איטית (×0.5)</option>
+            <option value="0.25">איטית מאוד (×0.25)</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel" id="pRead">
+        <h2>מצב המערכת</h2>
+        <div class="status" id="status" aria-live="polite"></div>
+        <div class="stats">
+          <div class="stat"><div class="k">זמן</div><div class="v" id="rT"></div></div>
+          <div class="stat"><div class="k">מתיחות בחוט</div><div class="v" id="rTen"></div></div>
+          <div class="stat"><div class="k"><span class="dot" style="background:var(--blue)"></span>מיקום m₁</div><div class="v" id="rS1"></div></div>
+          <div class="stat"><div class="k"><span class="dot" style="background:var(--amber)"></span>גובה m₂</div><div class="v" id="rH2"></div></div>
+          <div class="stat"><div class="k">מהירות m₁</div><div class="v" id="rV1"></div></div>
+          <div class="stat"><div class="k">מהירות m₂</div><div class="v" id="rV2"></div></div>
+          <div class="stat"><div class="k">תאוצה m₁</div><div class="v" id="rA1"></div></div>
+          <div class="stat"><div class="k">תאוצה m₂</div><div class="v" id="rA2"></div></div>
+        </div>
+        <p class="legend-note">צירים: ל-m₁ ציר x במעלה המישור, ול-m₂ ציר y כלפי מטה. מהירות ותאוצה נמדדות לפי הציר של כל גוף. מיקום m₁ הוא מרחק לאורך המישור מתחתיתו, ומיקום m₂ הוא גובה מעל הרצפה.</p>
+      </section>
+
+      <section class="panel" id="pCtrl">
+        <h2>פרמטרים</h2>
+        <div id="ctrls"></div>
+        <p class="note" id="lockNote" hidden>הפרמטרים נעולים בזמן ריצה. לחצו "אפס" כדי לשנות אותם.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- קבועים גאומטריים ---------- */
+const L = 5.0;            // אורך המישור (m)
+const S10 = 2.0;          // מיקום התחלתי של m1 לאורך המישור (m)
+const BL = 0.5, BH = 0.3; // מידות m1
+const TH = 0.15;          // גובה החוט מעל פני המישור
+const BOX = 0.36;         // צלע m2
+const S_MIN = BL/2, S_MAX = L - 0.35;
+const RUN_LIMIT = 60;     // s
+
+const P = { m1:2.0, m2:1.5, alpha:30, mus:0.25, muk:0.20, g:9.8, speed:1, autoCut:0 };
+const CTRL = [
+  {k:'m1',    label:'מסה m₁ (על המישור)',        unit:'kg',   min:0.1, max:5,  step:0.1},
+  {k:'m2',    label:'מסה m₂ (התלויה)',            unit:'kg',   min:0.1, max:5,  step:0.1},
+  {k:'alpha', label:'זווית המישור α',              unit:'°',    min:5,   max:60, step:1},
+  {k:'mus',   label:'מקדם חיכוך סטטי μₛ',         unit:'',     min:0,   max:1.5,step:0.01},
+  {k:'muk',   label:'מקדם חיכוך קינטי μₖ',        unit:'',     min:0,   max:1.5,step:0.01},
+  {k:'g',     label:'תאוצת הנפילה החופשית g',     unit:'m/s²', min:1,   max:20, step:0.01}
+];
+
+const $ = id => document.getElementById(id);
+const rad = d => d*Math.PI/180;
+const f = (x,d=2) => { if(Math.abs(x) < 0.5*Math.pow(10,-d)) x = 0; return x.toFixed(d).replace('-','\u2212'); };
+
+let st, hist, running=false, lastTs=0, raf=0, hoverX=null;
+
+/* ---------- גאומטריה ---------- */
+function geom(){
+  const a = rad(P.alpha), c = Math.cos(a), s = Math.sin(a);
+  const HPv = Math.max(3.0, L*s);   // גובה קצה המישור מעל הרצפה
+  const B = {x:0.45, y:HPv - L*s};
+  const T = {x:B.x + L*c, y:HPv};
+  const pc = {x:T.x - (TH-0.1)*s + 0.45*c, y:T.y + (TH-0.1)*c + 0.45*s};
+  return {a,c,s,B,T,pc,r:0.1,hTop:pc.y-0.33,HP:HPv};
+}
+function h20(){ return 0.6*geom().HP; }   // גובה התחלתי של m2
+function limits(){
+  const g = geom();
+  return { xmin: Math.max(S_MIN - S10, h20() - g.hTop), xmax: Math.min(S_MAX - S10, h20() - BOX/2) };
+}
+
+/* ---------- מצב ---------- */
+function initState(){
+  st = {t:0, x:0, v:0, cut:false, cutT:null, s1:S10, v1:0, h2:h20(), v2:0, vmaxAbs:0};
+  hist = {t:[0], v1:[0], v2:[0]};
+}
+
+/* ---------- פיזיקה ---------- */
+function accConn(){
+  const g=P.g, a=rad(P.alpha), N=P.m1*g*Math.cos(a);
+  const D=P.m2*g - P.m1*g*Math.sin(a), M=P.m1+P.m2, lim=limits();
+  let acc;
+  if(st.v===0){
+    acc = Math.abs(D) <= P.mus*N ? 0 : (D - Math.sign(D)*P.muk*N)/M;
+  } else {
+    acc = (D - Math.sign(st.v)*P.muk*N)/M;
+  }
+  if(st.x >= lim.xmax-1e-9 && acc>0) acc=0;
+  if(st.x <= lim.xmin+1e-9 && acc<0) acc=0;
+  return acc;
+}
+function accM1(){
+  const g=P.g, a=rad(P.alpha), N=P.m1*g*Math.cos(a);
+  const D=-P.m1*g*Math.sin(a);
+  let acc;
+  if(st.v1===0){
+    acc = Math.abs(D) <= P.mus*N ? 0 : (D - Math.sign(D)*P.muk*N)/P.m1;
+  } else {
+    acc = (D - Math.sign(st.v1)*P.muk*N)/P.m1;
+  }
+  if(st.s1 <= S_MIN+1e-9 && acc<0) acc=0;
+  if(st.s1 >= S_MAX-1e-9 && acc>0) acc=0;
+  return acc;
+}
+function physicsStep(h){
+  if(!st.cut){
+    const lim=limits(), acc=accConn();
+    let vn = st.v + acc*h;
+    if(st.v!==0 && Math.sign(vn)!==Math.sign(st.v)) vn=0;
+    st.v = vn; st.x += vn*h;
+    if(st.x >= lim.xmax){ st.x=lim.xmax; st.v=0; }
+    else if(st.x <= lim.xmin){ st.x=lim.xmin; st.v=0; }
+    st.s1 = S10 + st.x; st.h2 = h20() - st.x; st.v1 = st.v; st.v2 = -st.v;
+  } else {
+    const acc=accM1();
+    let vn = st.v1 + acc*h;
+    if(st.v1!==0 && Math.sign(vn)!==Math.sign(st.v1)) vn=0;
+    st.v1 = vn; st.s1 += vn*h;
+    if(st.s1 >= S_MAX){ st.s1=S_MAX; st.v1=0; }
+    else if(st.s1 <= S_MIN){ st.s1=S_MIN; st.v1=0; }
+    const top=geom().hTop;
+    st.v2 -= P.g*h; st.h2 += st.v2*h;
+    if(st.h2 <= BOX/2){ st.h2=BOX/2; st.v2=0; }
+    else if(st.h2 >= top){ st.h2=top; st.v2=0; }
+  }
+}
+function cutString(){
+  if(st.cut) return;
+  st.cut = true; st.cutT = st.t; st.v1 = st.v; st.v2 = -st.v;
+  $('cutBtn').disabled = true;
+}
+function advance(dt){
+  const n = Math.max(1, Math.ceil(dt/0.002)), h = dt/n;
+  for(let i=0;i<n;i++){
+    physicsStep(h); st.t += h;
+    if(P.autoCut>0 && !st.cut && st.t>=P.autoCut) cutString();
+  }
+  hist.t.push(st.t); hist.v1.push(st.v1); hist.v2.push(-st.v2);
+  st.vmaxAbs = Math.max(st.vmaxAbs, Math.abs(st.v1), Math.abs(st.v2));
+}
+
+/* ---------- ציור ---------- */
+function colors(){
+  const s=getComputedStyle(document.documentElement), v=n=>s.getPropertyValue(n).trim();
+  return {fg:v('--fg'),muted:v('--muted'),grid:v('--grid'),body:v('--body'),hatch:v('--hatch'),
+          blue:v('--blue'),onblue:v('--onblue'),amber:v('--amber'),onamber:v('--onamber'),red:v('--red'),
+          card:v('--card'),line:v('--line')};
+}
+function fit(cv){
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+  if(!w||!h) return null;
+  const W=Math.round(w*dpr), H=Math.round(h*dpr);
+  if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx,cw:w,ch:h};
+}
+const FONT = "'Heebo', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif";
+
+function drawScene(){
+  const fc=fit($('scene')); if(!fc) return;
+  const {ctx,cw,ch}=fc, C=colors();
+  ctx.clearRect(0,0,cw,ch);
+  const g=geom();
+  const W=g.pc.x+g.r+1.0, Ht=g.pc.y+g.r+0.1, H=Ht+0.15;
+  const sc=Math.min(cw/W,ch/H), ox=(cw-W*sc)/2, oy=(ch-H*sc)/2;
+  const X=x=>ox+x*sc, Y=y=>ch-oy-(y+0.15)*sc;
+
+  // רשת מדידה (כל 0.5 מטר)
+  ctx.strokeStyle=C.grid; ctx.lineWidth=1;
+  for(let x=0;x<=W+1e-9;x+=0.5){ ctx.beginPath(); ctx.moveTo(X(x),Y(0)); ctx.lineTo(X(x),Y(Ht)); ctx.stroke(); }
+  for(let y=0;y<=Ht+1e-9;y+=0.5){ ctx.beginPath(); ctx.moveTo(X(0),Y(y)); ctx.lineTo(X(W),Y(y)); ctx.stroke(); }
+
+  // רצפה
+  ctx.strokeStyle=C.fg; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(X(0.05),Y(0)); ctx.lineTo(X(W-0.05),Y(0)); ctx.stroke();
+  ctx.strokeStyle=C.hatch; ctx.lineWidth=1;
+  for(let x=0.15;x<W-0.1;x+=0.14){ ctx.beginPath(); ctx.moveTo(X(x),Y(0)); ctx.lineTo(X(x-0.08),Y(-0.09)); ctx.stroke(); }
+
+  // גוף המישור
+  ctx.beginPath(); ctx.moveTo(X(g.B.x),Y(g.B.y)); ctx.lineTo(X(g.T.x),Y(g.T.y));
+  ctx.lineTo(X(g.T.x),Y(0)); ctx.lineTo(X(g.B.x),Y(0)); ctx.closePath();
+  ctx.fillStyle=C.body; ctx.fill(); ctx.strokeStyle=C.fg; ctx.lineWidth=1; ctx.stroke();
+  ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(X(g.B.x),Y(g.B.y)); ctx.lineTo(X(g.T.x),Y(g.T.y)); ctx.stroke();
+
+  // זווית
+  ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(X(g.B.x),Y(g.B.y),0.7*sc,0,-g.a,true); ctx.stroke();
+  ctx.fillStyle=C.fg; ctx.font='500 '+Math.max(11,sc*0.1)+'px '+FONT; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText('α = '+P.alpha+'°', X(g.B.x+0.85), Y(g.B.y+0.04));
+
+  // תושבת וגלגלת
+  ctx.strokeStyle=C.fg; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(X(g.T.x),Y(g.T.y)); ctx.lineTo(X(g.pc.x),Y(g.pc.y)); ctx.stroke();
+  ctx.fillStyle=C.card; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X(g.pc.x),Y(g.pc.y),g.r*sc,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=C.fg; ctx.beginPath(); ctx.arc(X(g.pc.x),Y(g.pc.y),2.5,0,Math.PI*2); ctx.fill();
+
+  // חוט
+  const sp={x:g.B.x+st.s1*g.c, y:g.B.y+st.s1*g.s};
+  const A={x:g.B.x+(st.s1+BL/2)*g.c - TH*g.s, y:g.B.y+(st.s1+BL/2)*g.s + TH*g.c};
+  const Tg={x:g.pc.x - g.r*g.s, y:g.pc.y + g.r*g.c};
+  const bx=g.pc.x+g.r;
+  ctx.strokeStyle=C.fg; ctx.lineWidth=1.6;
+  if(!st.cut){
+    ctx.beginPath(); ctx.moveTo(X(A.x),Y(A.y)); ctx.lineTo(X(Tg.x),Y(Tg.y));
+    ctx.arc(X(g.pc.x),Y(g.pc.y),g.r*sc,-(Math.PI/2+g.a),0,false);
+    ctx.lineTo(X(bx),Y(st.h2+BOX/2)); ctx.stroke();
+  } else {
+    ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(X(A.x),Y(A.y)); ctx.lineTo(X(A.x+0.25*g.c),Y(A.y+0.25*g.s)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(Tg.x),Y(Tg.y)); ctx.lineTo(X(Tg.x-0.3*g.c),Y(Tg.y-0.3*g.s)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(Tg.x),Y(Tg.y)); ctx.arc(X(g.pc.x),Y(g.pc.y),g.r*sc,-(Math.PI/2+g.a),0,false); ctx.lineTo(X(bx),Y(g.pc.y-0.3)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(bx),Y(st.h2+BOX/2)); ctx.lineTo(X(bx),Y(st.h2+BOX/2+0.22)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // m1
+  ctx.save(); ctx.translate(X(sp.x),Y(sp.y)); ctx.rotate(-g.a);
+  ctx.fillStyle=C.blue; ctx.strokeStyle=C.fg; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.rect(-BL/2*sc,-BH*sc,BL*sc,BH*sc); ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.fillStyle=C.onblue; ctx.font='600 '+Math.max(11,sc*0.1)+'px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('m\u2081', X(sp.x-(BH/2)*g.s), Y(sp.y+(BH/2)*g.c));
+
+  // m2
+  ctx.fillStyle=C.amber; ctx.strokeStyle=C.fg; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.rect(X(bx-BOX/2),Y(st.h2+BOX/2),BOX*sc,BOX*sc); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=C.onamber; ctx.fillText('m\u2082', X(bx), Y(st.h2));
+
+  // מערכות צירים
+  const arrow=(x1,y1,x2,y2,col)=>{
+    const ax=X(x1),ay=Y(y1),ex=X(x2),ey=Y(y2);
+    ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(ex,ey); ctx.stroke();
+    const ang=Math.atan2(ey-ay,ex-ax), hl=10;
+    ctx.beginPath(); ctx.moveTo(ex,ey);
+    ctx.lineTo(ex-hl*Math.cos(ang-0.4),ey-hl*Math.sin(ang-0.4));
+    ctx.lineTo(ex-hl*Math.cos(ang+0.4),ey-hl*Math.sin(ang+0.4));
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(ax,ay,3,0,Math.PI*2); ctx.fill();
+  };
+  ctx.font='700 '+Math.max(13,sc*0.13)+'px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle';
+  // m1: ציר x במעלה המישור
+  const o1={x:g.B.x+0.7*g.c-0.75*g.s, y:g.B.y+0.7*g.s+0.75*g.c};
+  const e1={x:o1.x+1.0*g.c, y:o1.y+1.0*g.s};
+  arrow(o1.x,o1.y,e1.x,e1.y,C.blue);
+  ctx.fillStyle=C.blue; ctx.fillText('x', X(e1.x+0.14*g.c-0.1*g.s), Y(e1.y+0.14*g.s+0.1*g.c));
+  // m2: ציר y כלפי מטה
+  const ax2=bx+0.6, y0=h20()+0.5;
+  arrow(ax2,y0,ax2,y0-1.0,C.amber);
+  ctx.fillStyle=C.amber; ctx.fillText('y', X(ax2+0.16), Y(y0-1.0));
+
+  // כיתוב
+  ctx.font='600 '+Math.max(12,sc*0.11)+'px '+FONT; ctx.textBaseline='top'; ctx.textAlign='left';
+  ctx.fillStyle=C.fg; ctx.fillText('t = '+f(st.t,2)+' s', 12, 10);
+  if(st.cut){ ctx.textAlign='right'; ctx.fillStyle=C.red; ctx.fillText('החוט נקטע', cw-12, 10); }
+}
+
+function nearest(t){
+  let lo=0, hi=hist.t.length-1;
+  while(lo<hi){ const mid=(lo+hi)>>1; if(hist.t[mid]<t) lo=mid+1; else hi=mid; }
+  if(lo>0 && Math.abs(hist.t[lo-1]-t) < Math.abs(hist.t[lo]-t)) lo--;
+  return lo;
+}
+
+function drawGraph(){
+  const fc=fit($('graph')); if(!fc) return;
+  const {ctx,cw,ch}=fc, C=colors();
+  ctx.clearRect(0,0,cw,ch);
+  const pad={l:50,r:14,t:66,b:34}, pw=cw-pad.l-pad.r, ph=ch-pad.t-pad.b;
+  const rawT=Math.max(5,st.t*1.1), stepT=rawT<=10?1:(rawT<=30?5:10), TM=Math.ceil(rawT/stepT)*stepT;
+  const rawV=Math.max(1,st.vmaxAbs*1.1), steps=[0.25,0.5,1,2,5,10];
+  const stepV=steps.find(q=>rawV/q<=3.5)||10, VM=Math.ceil(rawV/stepV-1e-9)*stepV;
+  const px=t=>pad.l+t/TM*pw, py=v=>pad.t+ph/2-(v/VM)*(ph/2);
+  const dec=stepV<0.5?2:(stepV<1?1:0), nk=Math.round(VM/stepV);
+
+  ctx.font='400 12px '+FONT;
+  // רשת אופקית (מהירות)
+  for(let k=-nk;k<=nk;k++){
+    const v=k*stepV;
+    ctx.strokeStyle=C.grid; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(pad.l,py(v)); ctx.lineTo(pad.l+pw,py(v)); ctx.stroke();
+    ctx.fillStyle=C.muted; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText(f(v,dec),pad.l-6,py(v));
+  }
+  // רשת אנכית (זמן)
+  ctx.textBaseline='top';
+  for(let t=0;t<=TM+1e-9;t+=stepT){
+    ctx.strokeStyle=C.grid; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(px(t),pad.t); ctx.lineTo(px(t),pad.t+ph); ctx.stroke();
+    ctx.fillStyle=C.muted; ctx.textAlign='center'; ctx.fillText(String(t),px(t),pad.t+ph+6);
+  }
+  // צירים: ציר המהירות ושורת האפס
+  ctx.strokeStyle=C.fg; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,pad.t+ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l,py(0)); ctx.lineTo(pad.l+pw,py(0)); ctx.stroke();
+  ctx.fillStyle=C.muted; ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText('t (s)',cw-4,ch-2);
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('מהירות (m/s)',pad.l,pad.t-10);
+
+  // מקרא
+  ctx.fillStyle=C.blue; ctx.fillRect(pad.l,10,12,4);
+  ctx.fillStyle=C.fg; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('m\u2081 \u2013 מהירות לאורך x (חיובי במעלה המישור)',pad.l+18,12);
+  ctx.fillStyle=C.amber; ctx.fillRect(pad.l,28,12,4);
+  ctx.fillStyle=C.fg; ctx.fillText('m\u2082 \u2013 מהירות לאורך y (חיובי כלפי מטה)',pad.l+18,30);
+
+  // קו קטיעה
+  if(st.cut){
+    const cx=px(st.cutT), right=cx>pad.l+pw-70;
+    ctx.strokeStyle=C.red; ctx.lineWidth=1.2; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(cx,pad.t); ctx.lineTo(cx,pad.t+ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=C.red; ctx.textAlign=right?'right':'left'; ctx.textBaseline='top';
+    ctx.fillText('החוט נקטע', cx+(right?-5:5), pad.t+4);
+  }
+
+  // סדרות
+  const series=(arr,color,w)=>{
+    ctx.beginPath();
+    for(let i=0;i<hist.t.length;i++){ const X=px(hist.t[i]), Y=py(arr[i]); if(i) ctx.lineTo(X,Y); else ctx.moveTo(X,Y); }
+    ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineJoin='round'; ctx.stroke();
+    const n=hist.t.length-1; ctx.fillStyle=color; ctx.beginPath(); ctx.arc(px(hist.t[n]),py(arr[n]),4,0,Math.PI*2); ctx.fill();
+  };
+  series(hist.v1,C.blue,4.5); series(hist.v2,C.amber,2);
+
+  if(st.t===0){
+    ctx.fillStyle=C.muted; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('לחצו "התחל" והגרף יצויר בזמן אמת', pad.l+pw/2, pad.t+ph*0.25);
+  }
+
+  // רחיפה
+  if(hoverX!==null && hist.t.length>1){
+    let tv=(hoverX-pad.l)/pw*TM; tv=Math.max(0,Math.min(st.t,tv));
+    const i=nearest(tv), X=px(hist.t[i]);
+    ctx.strokeStyle=C.muted; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X,pad.t); ctx.lineTo(X,pad.t+ph); ctx.stroke();
+    [[hist.v1[i],C.blue],[hist.v2[i],C.amber]].forEach(([v,col])=>{
+      ctx.fillStyle=col; ctx.strokeStyle=C.card; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,py(v),5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    });
+    const bw=132, bh=58, bx=(X+12+bw>cw-4)?X-12-bw:X+12, by=pad.t+8;
+    ctx.fillStyle=C.card; ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.fillRect(bx,by,bw,bh); ctx.strokeRect(bx,by,bw,bh);
+    ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle=C.fg;
+    ctx.fillText('t = '+f(hist.t[i],2)+' s',bx+8,by+12);
+    ctx.fillStyle=C.blue; ctx.fillText('v\u2081 = '+f(hist.v1[i],2)+' m/s',bx+8,by+30);
+    ctx.fillStyle=C.amber; ctx.fillText('v\u2082 = '+f(hist.v2[i],2)+' m/s',bx+8,by+48);
+  }
+}
+
+/* ---------- מצב וקריאות ---------- */
+function predictText(){
+  const g=P.g, a=rad(P.alpha), N=P.m1*g*Math.cos(a), D=P.m2*g-P.m1*g*Math.sin(a), M=P.m1+P.m2;
+  if(Math.abs(D) <= P.mus*N){
+    return 'בתנאים אלה המערכת תישאר במנוחה: החיכוך הסטטי (μₛN = '+f(P.mus*N,2)+' N) גדול מהכוח המניע ('+f(Math.abs(D),2)+' N).';
+  }
+  const acc=(Math.abs(D)-P.muk*N)/M;
+  return (D>0 ? 'm₂ ירד ו-m₁ יעלה במעלה המישור' : 'm₁ ירד במורד המישור ו-m₂ יעלה')+
+         '. תאוצה צפויה: '+f(acc,2)+' m/s².';
+}
+function statusText(){
+  if(st.t===0 && !running) return predictText();
+  const lim=limits();
+  if(!st.cut){
+    if(st.v!==0) return 'המערכת בתנועה.';
+    const atWall = st.x>=lim.xmax-1e-9 || st.x<=lim.xmin+1e-9;
+    return atWall ? 'המערכת נעצרה בקצה המסלול.' : 'המערכת במנוחה: החיכוך הסטטי מחזיק אותה.';
+  }
+  const m1 = st.v1!==0 ? 'm₁ בתנועה' : 'm₁ במנוחה';
+  const m2 = st.h2<=BOX/2+1e-9 ? 'm₂ על הרצפה' : 'm₂ בתנועה חופשית';
+  return 'החוט נקטע ב-t = '+f(st.cutT,2)+' s. '+m1+', '+m2+'.';
+}
+function updateReadouts(){
+  $('rT').textContent=f(st.t,2)+' s';
+  $('rS1').textContent=f(st.s1,2)+' m';
+  $('rH2').textContent=f(st.h2,2)+' m';
+  $('rV1').textContent=f(st.v1,2)+' m/s';
+  $('rV2').textContent=f(-st.v2,2)+' m/s';
+  let a1,a2,T;
+  if(!st.cut){
+    const acc=accConn(); a1=acc; a2=acc;
+    const lim=limits(), atWall=(st.x>=lim.xmax-1e-9||st.x<=lim.xmin+1e-9)&&st.v===0;
+    T = atWall ? '\u2014' : f(P.m2*(P.g-acc),2)+' N';
+  } else {
+    a1=accM1(); a2 = st.h2<=BOX/2+1e-9 ? 0 : P.g; T='0 N';
+  }
+  $('rA1').textContent=f(a1,2)+' m/s²';
+  $('rA2').textContent=f(a2,2)+' m/s²';
+  $('rTen').textContent=T;
+  $('status').textContent=statusText();
+}
+function render(){ drawScene(); drawGraph(); updateReadouts(); }
+
+/* ---------- לולאת הריצה ---------- */
+function frame(ts){
+  if(!running) return;
+  const dtReal=Math.min((ts-lastTs)/1000,0.05); lastTs=ts;
+  advance(dtReal*P.speed);
+  if(st.t>=RUN_LIMIT){ pause(); $('startBtn').disabled=true; }
+  render();
+  if(running) raf=requestAnimationFrame(frame);
+}
+function start(){
+  if(st.t>=RUN_LIMIT) return;
+  running=true; setLocked(true); lastTs=performance.now();
+  $('startBtn').textContent='השהה';
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  running=false; cancelAnimationFrame(raf);
+  $('startBtn').textContent = st.t>0 ? 'המשך' : 'התחל';
+}
+function reset(){
+  pause(); initState(); setLocked(false);
+  $('cutBtn').disabled=false; $('startBtn').disabled=false; $('startBtn').textContent='התחל';
+  render();
+}
+
+/* ---------- פקדים ---------- */
+function sync(k){
+  $('r_'+k).value=P[k];
+  const n=$('n_'+k); if(document.activeElement!==n) n.value=P[k];
+}
+function setParam(k,val){
+  const c=CTRL.find(x=>x.k===k);
+  val=Math.min(c.max,Math.max(c.min,val));
+  P[k]=Math.round(val*1000)/1000;
+  if(k==='muk' && P.mus<P.muk){ P.mus=P.muk; sync('mus'); }
+  if(k==='mus' && P.muk>P.mus){ P.muk=P.mus; sync('muk'); }
+  sync(k);
+  if(st.t===0) initState();
+  render();
+}
+function setLocked(l){
+  CTRL.forEach(c=>{ $('r_'+c.k).disabled=l; $('n_'+c.k).disabled=l; });
+  document.querySelectorAll('.preset').forEach(b=>b.disabled=l);
+  $('lockNote').hidden=!l;
+}
+function buildControls(){
+  const host=$('ctrls');
+  CTRL.forEach(c=>{
+    const d=document.createElement('div'); d.className='ctrl';
+    d.innerHTML='<div class="ctrl-top"><label for="r_'+c.k+'">'+c.label+'</label>'+
+      '<span class="val"><input type="number" id="n_'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+P[c.k]+'" aria-label="'+c.label+'">'+
+      '<span class="unit">'+c.unit+'</span></span></div>'+
+      '<input type="range" id="r_'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+P[c.k]+'">';
+    if(c.k==='g'){
+      d.innerHTML+='<div class="presets">'+
+        '<button class="btn small preset" data-g="9.8">כדור הארץ 9.8</button>'+
+        '<button class="btn small preset" data-g="3.71">מאדים 3.71</button>'+
+        '<button class="btn small preset" data-g="1.67">ירח 1.67</button></div>';
+    }
+    host.appendChild(d);
+  });
+  CTRL.forEach(c=>{
+    $('r_'+c.k).addEventListener('input',e=>setParam(c.k,parseFloat(e.target.value)));
+    const n=$('n_'+c.k);
+    n.addEventListener('input',()=>{ const v=parseFloat(n.value); if(!isNaN(v)) setParam(c.k,v); });
+    n.addEventListener('change',()=>{ n.value=P[c.k]; });
+  });
+  document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>setParam('g',parseFloat(b.dataset.g))));
+}
+
+/* ---------- אתחול ---------- */
+buildControls();
+initState();
+$('startBtn').addEventListener('click',()=>{ running ? pause() : start(); });
+$('cutBtn').addEventListener('click',()=>{ cutString(); render(); });
+$('resetBtn').addEventListener('click',reset);
+$('speed').addEventListener('change',e=>{ P.speed=parseFloat(e.target.value); });
+$('autoCut').addEventListener('input',e=>{ const v=parseFloat(e.target.value); P.autoCut = (isNaN(v)||v<0)?0:v; });
+
+const gc=$('graph');
+gc.addEventListener('pointermove',e=>{ const r=gc.getBoundingClientRect(); hoverX=e.clientX-r.left; drawGraph(); });
+gc.addEventListener('pointerleave',()=>{ hoverX=null; drawGraph(); });
+
+if(window.ResizeObserver){ const ro=new ResizeObserver(()=>render()); ro.observe($('scene')); ro.observe($('graph')); }
+window.addEventListener('resize',render);
+if(window.matchMedia){ const mq=matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener?mq.addEventListener('change',render):mq.addListener(render)); }
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(render);
+
+render();
+})();
+</script>
+</body>
+</html>

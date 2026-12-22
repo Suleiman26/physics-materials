@@ -1,0 +1,487 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>משימה מסכמת – החוק השני של ניוטון</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* Layout: lab notebook — one reading column on faint graph paper, each station a numbered page with its own instruments */
+:root{
+  --bg:#F3F6F7; --paper:#FFFFFF; --grid:rgba(20,70,100,.06);
+  --ink:#13212C; --muted:#5A6B77; --line:#D5DEE3;
+  --accent:#0B6E99; --accent-soft:#E2F0F6;
+  --force:#C9730A; --force2:#8E44AD;
+  --ok:#1E7F4F; --ok-soft:#E3F4EA; --bad:#B3362C; --bad-soft:#FBE7E5;
+  --fd:"Frank Ruhl Libre", "David", Georgia, serif;
+  --fb:"IBM Plex Sans Hebrew", "Arial Hebrew", Arial, sans-serif;
+  --fm:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E161C; --paper:#16212A; --grid:rgba(120,180,210,.05);
+  --ink:#E4ECF0; --muted:#93A5B1; --line:#2A3946;
+  --accent:#4FB3DE; --accent-soft:#16384A;
+  --force:#F0A33C; --force2:#C08BE0;
+  --ok:#5BC68C; --ok-soft:#173A29; --bad:#F07A6E; --bad-soft:#3E1D1A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E161C; --paper:#16212A; --grid:rgba(120,180,210,.05);
+  --ink:#E4ECF0; --muted:#93A5B1; --line:#2A3946;
+  --accent:#4FB3DE; --accent-soft:#16384A;
+  --force:#F0A33C; --force2:#C08BE0;
+  --ok:#5BC68C; --ok-soft:#173A29; --bad:#F07A6E; --bad-soft:#3E1D1A; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:16px;line-height:1.65;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--fd);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(30px,6vw,46px);font-weight:900}
+h2{font-size:clamp(23px,4vw,30px);font-weight:700}
+h3{font-size:18px;font-weight:700;font-family:var(--fb)}
+p{margin:0}
+.f{font-family:var(--fm);direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-size:.92em}
+header.top{display:flex;flex-direction:column;gap:14px;padding-top:8px}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.lead{color:var(--muted);max-width:62ch}
+.student{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.student input{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0;flex:1 1 180px}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.map a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:13px;min-width:0}
+.map a b{font-family:var(--fd);font-size:20px;color:var(--accent)}
+.map a span.t{color:var(--muted);font-family:var(--fm);font-size:12px}
+@media (max-width:640px){.map{grid-template-columns:repeat(2,1fr)}}
+section.st{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px clamp(16px,4vw,32px);display:flex;flex-direction:column;gap:20px;scroll-margin-top:16px}
+.sthead{display:flex;gap:16px;align-items:flex-start}
+.num{font-family:var(--fd);font-size:54px;font-weight:900;line-height:.9;color:var(--accent);min-width:40px}
+.sthead .meta{display:flex;flex-direction:column;gap:6px;min-width:0}
+.time{font-family:var(--fm);font-size:12px;color:var(--muted)}
+.q{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px dashed var(--line)}
+.q .qt{font-weight:600}
+.q .qt .qn{color:var(--accent);font-family:var(--fm);margin-left:6px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opts label:hover{border-color:var(--accent)}
+.opts input{margin-top:6px;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.numin{font:inherit;font-family:var(--fm);width:120px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);direction:ltr}
+.unit{font-family:var(--fm);color:var(--muted);font-size:14px}
+button{font:inherit;font-weight:600;font-size:14px;padding:8px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--paper);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fb{font-size:14px;padding:8px 12px;border-radius:8px}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+details.hint{font-size:14px;color:var(--muted)}
+details.hint summary{cursor:pointer;color:var(--accent);font-weight:600}
+details.sol{font-size:14px;border-inline-start:3px solid var(--accent);padding:4px 12px;background:var(--accent-soft);border-radius:0 6px 6px 0}
+details.sol summary{cursor:pointer;font-weight:600;color:var(--accent)}
+textarea{font:inherit;width:100%;min-height:80px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.lab{display:flex;flex-direction:column;gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+canvas{display:block;width:100%;border-radius:8px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ctrl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ctrl .lbl{display:flex;justify-content:space-between;font-size:14px}
+.ctrl .lbl output{font-family:var(--fm);direction:ltr}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.readout{font-family:var(--fm);font-size:15px;padding:8px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line);direction:rtl}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-family:var(--fm);font-size:14px}
+th,td{border:1px solid var(--line);padding:5px 12px;text-align:center}
+th{background:var(--accent-soft);font-family:var(--fb);font-weight:600}
+.data-h{direction:ltr}
+.fit{font-family:var(--fm);font-size:14px;color:var(--muted);direction:ltr;text-align:left}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px}
+.checks label{display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.score{display:flex;flex-wrap:wrap;gap:20px;align-items:baseline}
+.score .big{font-family:var(--fd);font-size:56px;font-weight:900;color:var(--accent);line-height:1}
+pre.report{white-space:pre-wrap;font-family:var(--fm);font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:320px;overflow:auto;direction:rtl;text-align:right}
+.note{font-size:14px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-family:var(--fm);padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap" dir="rtl" lang="he">
+<header class="top">
+  <div class="eyebrow">מכאניקה יא׳ · יחידת דינמיקה · משימה מסכמת</div>
+  <h1>החוק השני של ניוטון<br>במערכות דו־גופיות</h1>
+  <p class="lead">חמש תחנות בסדר עולה: שאלות מושגיות, מעבדה וירטואלית שבה אתם מודדים ובונים גרף, ניתוח גרף מהירות–זמן, שאלת מעבדה בסגנון בגרות, ואתגר חקר. בכל השאלות <span class="f">g = 10 m/s²</span>, החוטים והגלגלות אידיאליים. בסוף העמוד תקבלו סיכום להעתקה ולהגשה במטלה ב־PeTeL.</p>
+  <div class="student">
+    <input id="sname" placeholder="שם מלא" aria-label="שם מלא">
+    <input id="sclass" placeholder="כיתה" aria-label="כיתה" style="flex:0 1 120px">
+  </div>
+  <nav class="map" aria-label="תחנות">
+    <a href="#s1"><b>1</b>חימום מושגי<span class="t">10 דק׳</span></a>
+    <a href="#s2"><b>2</b>מעבדה וירטואלית<span class="t">25 דק׳</span></a>
+    <a href="#s3"><b>3</b>גרף v(t)<span class="t">15 דק׳</span></a>
+    <a href="#s4"><b>4</b>שאלת בגרות<span class="t">25 דק׳</span></a>
+    <a href="#s5"><b>5</b>השולחן המסתורי<span class="t">15 דק׳</span></a>
+  </nav>
+</header>
+
+<!-- STATION 1 -->
+<section class="st" id="s1">
+  <div class="sthead"><div class="num">1</div><div class="meta"><h2>חימום מושגי</h2><span class="time">~10 דקות · 6 שאלות</span>
+  <p class="note">לפני כל חישוב: מי מפעיל כוח על מי, ומה קורה למתיחות בחוט כשהמערכת מאיצה.</p></div></div>
+  <div id="s1q"></div>
+</section>
+
+<!-- STATION 2 -->
+<section class="st" id="s2">
+  <div class="sthead"><div class="num">2</div><div class="meta"><h2>מעבדה וירטואלית: גרף <span class="f">a(F)</span></h2><span class="time">~25 דקות · ניסוי + 4 שאלות</span>
+  <p class="note">גוף A מונח על שולחן <b>חלק</b> וקשור בחוט, דרך גלגלת, לגוף B התלוי באוויר. מושכים את A ימינה בכוח אופקי F בעזרת מד־כוח. הכיוון החיובי: A ימינה (B למעלה).</p></div></div>
+  <ol class="note" style="margin:0;padding-inline-start:20px">
+    <li>בחרו מסות ל־A ול־B ורשמו אותן במחברת. המסות ננעלות ברגע שמוסיפים מדידה ראשונה.</li>
+    <li>קבעו כוח F, הפעילו את הניסוי והוסיפו את התאוצה הנמדדת לטבלה. חזרו על כך לפחות 5 פעמים עם כוחות שונים שבהם A נע ימינה.</li>
+    <li>הגרף ייבנה תוך כדי, יחד עם קו מגמה. השתמשו בו כדי לענות על השאלות.</li>
+  </ol>
+  <div id="sim2"></div>
+  <div id="s2q"></div>
+</section>
+
+<!-- STATION 3 -->
+<section class="st" id="s3">
+  <div class="sthead"><div class="num">3</div><div class="meta"><h2>ניתוח גרף מהירות–זמן</h2><span class="time">~15 דקות · 5 שאלות</span>
+  <p class="note">גוף A מונח על שולחן חלק וקשור בחוט, דרך גלגלת בקצה השולחן, לגוף B שמסתו <span class="f">m<sub>B</sub> = 1 kg</span>. המערכת משוחררת ממנוחה ב־<span class="f">t = 0</span>. ברגע מסוים החוט נקרע. הגרף מתאר את גודל המהירות של שני הגופים.</p></div></div>
+  <div class="lab"><canvas id="c3" height="300" aria-label="גרף מהירות כפונקציה של זמן לשני גופים"></canvas>
+  <p class="note">שני הקווים חופפים עד לרגע קריעת החוט.</p></div>
+  <div id="s3q"></div>
+</section>
+
+<!-- STATION 4 -->
+<section class="st" id="s4">
+  <div class="sthead"><div class="num">4</div><div class="meta"><h2>שאלת מעבדה בסגנון בגרות: מדרון וגלגלת</h2><span class="time">~25 דקות · 6 סעיפים</span></div></div>
+  <div class="lab"><canvas id="c4fig" height="230" aria-label="תרשים: גוף m1 על מדרון, גוף m2 תלוי"></canvas></div>
+  <p>תלמידה הרכיבה את המערכת שבתרשים. גוף <span class="f">m₁</span> מונח על מדרון <b>חלק</b> הנטוי בזווית <span class="f">α = 30°</span>, וקשור בחוט העובר דרך גלגלת לגוף <span class="f">m₂</span> התלוי. נתון <span class="f">m₁ = m₂ = m</span>. התלמידה הפעילה על <span class="f">m₁</span> כוח קבוע F <b>במורד המדרון ובמקביל אליו</b> ומדדה את תאוצת המערכת. הכיוון החיובי: <span class="f">m₁</span> במורד המדרון. היא חזרה על הניסוי עם כוחות שונים:</p>
+  <div class="tblwrap"><table class="data-h" id="t4"></table></div>
+  <div id="s4q"></div>
+</section>
+
+<!-- STATION 5 -->
+<section class="st" id="s5">
+  <div class="sthead"><div class="num">5</div><div class="meta"><h2>אתגר חקר: השולחן המסתורי</h2><span class="time">~15 דקות · 2 תשובות</span>
+  <p class="note">אותה מערכת כמו בתחנה 2, אבל הפעם <b>יש חיכוך</b> בין A לשולחן, ומסת A <b>לא ידועה</b>. ידוע רק <span class="f">m<sub>B</sub> = 0.5 kg</span>. לכל תלמיד ערכים אחרים. תכננו ניסוי, אספו מדידות, ומצאו את מסת A ואת מקדם החיכוך הקינטי <span class="f">μ</span>.</p></div></div>
+  <details class="hint"><summary>רמז לתכנון</summary>כשהגוף נע ימינה, החיכוך פועל שמאלה. כתבו את החוק השני לכל המערכת: <span class="f">F − m<sub>B</sub>g − μm<sub>A</sub>g = (m<sub>A</sub>+m<sub>B</sub>)a</span>. מה מייצג השיפוע? ומה מייצגת נקודת החיתוך עם ציר F? השתמשו רק במדידות שבהן <span class="f">a &gt; 0</span>.</details>
+  <div id="sim5"></div>
+  <div id="s5q"></div>
+</section>
+
+<!-- SUMMARY -->
+<section class="st" id="sum">
+  <div class="sthead"><div class="num">✓</div><div class="meta"><h2>סיכום והגשה</h2><span class="time">העתיקו את הסיכום והדביקו אותו במטלה "הגשת שיעורי בית חוק שני"</span></div></div>
+  <div class="score"><span class="big" id="scoreBig">0/0</span><span class="note" id="scoreNote">תשובות נכונות</span></div>
+  <div class="row"><button id="copyBtn">העתקת הסיכום</button><span class="note" id="copyMsg" aria-live="polite"></span></div>
+  <pre class="report" id="report"></pre>
+</section>
+</div>
+
+<script>
+(function(){
+const g=10;
+const $=s=>document.querySelector(s);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const KEY='second-law-task-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const S={answers:saved.answers||{},texts:saved.texts||{}};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({answers:S.answers,texts:S.texts,name:$('#sname').value,cls:$('#sclass').value,seed:SEED}))}catch(e){}}
+const QLIST=[]; // {id,label,station}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+
+/* ---------- question builders ---------- */
+function fbHTML(ok,msg){return `<div class="fb ${ok?'ok':'bad'}">${msg}</div>`}
+function mcq(host,o){ // {id,n,text,options:[],correct,why,hint}
+  QLIST.push({id:o.id,label:o.label||o.n,station:o.st});
+  const d=document.createElement('div');d.className='q';
+  d.innerHTML=`<div class="qt"><span class="qn">${o.n}</span>${o.text}</div>${o.extra||''}
+  <div class="opts">${o.options.map((t,i)=>`<label><input type="radio" name="${o.id}" value="${i}" id="${o.id}_${i}"><span>${t}</span></label>`).join('')}</div>
+  <div class="row"><button class="ghost">בדיקה</button></div><div class="out" aria-live="polite"></div>
+  ${o.hint?`<details class="hint"><summary>רמז</summary>${o.hint}</details>`:''}`;
+  host.appendChild(d);
+  const out=d.querySelector('.out');
+  const check=(silent)=>{const r=d.querySelector('input:checked');if(!r){out.innerHTML=fbHTML(false,'בחרו תשובה.');return}
+    const v=+r.value,ok=v===o.correct;S.answers[o.id]={v,ok,shown:String.fromCharCode(1488+v)};
+    out.innerHTML=fbHTML(ok,ok?('נכון. '+(o.why||'')):'לא מדויק. נסו שוב, או פתחו את הרמז.');
+    if(!silent){persist();update()}};
+  d.querySelector('button').onclick=()=>check(false);
+  if(S.answers[o.id]&&S.answers[o.id].v!=null){const r=d.querySelector(`#${o.id}_${S.answers[o.id].v}`);if(r){r.checked=true;check(true)}}
+}
+function numq(host,o){ // {id,n,text,unit,target(fn|num),tol(rel),abs,hint,sol}
+  QLIST.push({id:o.id,label:o.label||o.n,station:o.st});
+  const d=document.createElement('div');d.className='q';
+  d.innerHTML=`<div class="qt"><span class="qn">${o.n}</span>${o.text}</div>
+  <div class="row"><input class="numin" id="${o.id}" inputmode="decimal" aria-label="תשובה"><span class="unit">${o.unit||''}</span><button class="ghost">בדיקה</button></div>
+  <div class="out" aria-live="polite"></div>
+  ${o.hint?`<details class="hint"><summary>רמז</summary>${o.hint}</details>`:''}
+  ${o.sol?`<details class="sol" hidden><summary>פתרון מלא</summary>${o.sol}</details>`:''}`;
+  host.appendChild(d);
+  const inp=d.querySelector('input'),out=d.querySelector('.out'),sol=d.querySelector('.sol');
+  const check=(silent)=>{const v=parseFloat(String(inp.value).replace(',','.'));
+    if(isNaN(v)){out.innerHTML=fbHTML(false,'הזינו מספר.');return}
+    const t=typeof o.target==='function'?o.target():o.target;
+    if(t==null){out.innerHTML=fbHTML(false,o.notReady||'עדיין אין מספיק נתונים.');return}
+    const tol=Math.max(Math.abs(t)*(o.tol||.03),o.abs||0);const ok=Math.abs(v-t)<=tol;
+    S.answers[o.id]={v,ok,shown:v+' '+(o.unit||'')};
+    out.innerHTML=fbHTML(ok,ok?(o.okMsg?o.okMsg(t):'נכון.'):(o.badMsg?o.badMsg(v,t):'לא מדויק. בדקו את החישוב ואת היחידות.'));
+    if(sol&&(ok||(S.tries[o.id]=(S.tries[o.id]||0)+1)>=2))sol.hidden=false;
+    if(!silent){persist();update()}};
+  d.querySelector('button').onclick=()=>check(false);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')check(false)});
+  if(S.answers[o.id]&&S.answers[o.id].v!=null&&!o.noRestore){inp.value=S.answers[o.id].v;setTimeout(()=>check(true),0)}
+  return {check};
+}
+S.tries={};
+function textq(host,o){
+  const d=document.createElement('div');d.className='q';
+  d.innerHTML=`<div class="qt"><span class="qn">${o.n}</span>${o.text}</div><textarea id="${o.id}" aria-label="תשובה פתוחה"></textarea>${o.sol?`<details class="sol"><summary>נקודות שכדאי לכלול (פתחו אחרי שכתבתם)</summary>${o.sol}</details>`:''}`;
+  host.appendChild(d);const ta=d.querySelector('textarea');ta.value=S.texts[o.id]||'';
+  ta.addEventListener('input',()=>{S.texts[o.id]=ta.value;persist();update()});
+  S.textLabels=S.textLabels||{};S.textLabels[o.id]=o.n;
+}
+
+/* ---------- plotting ---------- */
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1;const w=cv.clientWidth||600;const h=+cv.getAttribute('height');cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w,h}}
+function niceStep(range){const r=range/6;const p=Math.pow(10,Math.floor(Math.log10(r)));const m=r/p;return (m<1.5?1:m<3?2:m<7?5:10)*p}
+function plot(cv,o){ // o:{xmin,xmax,ymin,ymax,xlab,ylab,series:[{type,data|k,b,color,label,dash}]}
+  const {ctx,w,h}=setupCanvas(cv);const L=52,R=16,T=16,B=44;const pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw, Y=y=>T+ph-(y-o.ymin)/(o.ymax-o.ymin)*ph;
+  ctx.fillStyle=css('--paper');ctx.fillRect(0,0,w,h);
+  ctx.font='12px "IBM Plex Mono", monospace';ctx.textBaseline='middle';
+  const xs=o.xstep||niceStep(o.xmax-o.xmin), ys=o.ystep||niceStep(o.ymax-o.ymin);
+  ctx.strokeStyle=css('--line');ctx.lineWidth=1;ctx.fillStyle=css('--muted');
+  for(let x=Math.ceil(o.xmin/xs)*xs;x<=o.xmax+1e-9;x+=xs){ctx.beginPath();ctx.moveTo(X(x),T);ctx.lineTo(X(x),T+ph);ctx.stroke();ctx.textAlign='center';ctx.fillText(+x.toFixed(3),X(x),T+ph+14)}
+  for(let y=Math.ceil(o.ymin/ys)*ys;y<=o.ymax+1e-9;y+=ys){ctx.beginPath();ctx.moveTo(L,Y(y));ctx.lineTo(L+pw,Y(y));ctx.stroke();ctx.textAlign='right';ctx.fillText(+y.toFixed(3),L-6,Y(y))}
+  ctx.strokeStyle=css('--ink');ctx.lineWidth=1.5;ctx.beginPath();
+  const x0=Math.min(Math.max(0,o.xmin),o.xmax),y0=Math.min(Math.max(0,o.ymin),o.ymax);
+  ctx.moveTo(X(x0),T);ctx.lineTo(X(x0),T+ph);ctx.moveTo(L,Y(y0));ctx.lineTo(L+pw,Y(y0));ctx.stroke();
+  ctx.fillStyle=css('--ink');ctx.textAlign='center';ctx.fillText(o.xlab,L+pw/2,h-10);
+  ctx.save();ctx.translate(13,T+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(o.ylab,0,0);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();
+  (o.series||[]).forEach(s=>{const col=css(s.color||'--accent');ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=s.width||2;ctx.setLineDash(s.dash||[]);
+    if(s.type==='line'){ctx.beginPath();ctx.moveTo(X(o.xmin),Y(s.k*o.xmin+s.b));ctx.lineTo(X(o.xmax),Y(s.k*o.xmax+s.b));ctx.stroke()}
+    if(s.type==='poly'){ctx.beginPath();s.data.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke()}
+    if(s.type==='pts'){s.data.forEach(p=>{ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),4.5,0,7);s.hollow?(ctx.lineWidth=1.5,ctx.stroke()):ctx.fill()})}
+    ctx.setLineDash([])});
+  ctx.restore();
+  (o.labels||[]).forEach(l=>{ctx.fillStyle=css(l.color);ctx.font='600 13px "IBM Plex Sans Hebrew", sans-serif';ctx.textAlign='center';ctx.fillText(l.text,X(l.x),Y(l.y))});
+}
+function linfit(pts){const n=pts.length;if(n<2)return null;let sx=0,sy=0,sxx=0,sxy=0;pts.forEach(([x,y])=>{sx+=x;sy+=y;sxx+=x*x;sxy+=x*y});const den=n*sxx-sx*sx;if(Math.abs(den)<1e-9)return null;const k=(n*sxy-sx*sy)/den;return {k,b:(sy-k*sx)/n}}
+function arrow(ctx,x1,y1,x2,y2,col,label,side){const len=Math.hypot(x2-x1,y2-y1);if(len<3)return;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));ctx.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));ctx.fill();if(label){ctx.font='600 12px "IBM Plex Mono", monospace';ctx.textAlign='center';ctx.textBaseline='middle';const [dx,dy]=side||[0,-12];ctx.fillText(label,x2+dx,y2+dy)}}
+
+/* ---------- simulation ---------- */
+function createSim(host,cfg){
+  const st={mA:cfg.mA||1.5,mB:cfg.mB||0.4,F:cfg.F||8,mu:cfg.mu||0,pts:[],locked:false,s:0,running:false,last:null,showF:true};
+  const id=cfg.id;
+  host.innerHTML=`<div class="lab">
+    <canvas height="300" id="${id}cv" aria-label="סימולציה: גוף על שולחן וגוף תלוי"></canvas>
+    <div class="ctrls">
+      ${cfg.mystery?'':`<div class="ctrl"><div class="lbl"><label for="${id}mA">מסת A</label><output id="${id}mAo"></output></div><input type="range" id="${id}mA" min="0.5" max="3" step="0.1" value="${st.mA}"></div>
+      <div class="ctrl"><div class="lbl"><label for="${id}mB">מסת B</label><output id="${id}mBo"></output></div><input type="range" id="${id}mB" min="0.1" max="1" step="0.05" value="${st.mB}"></div>`}
+      <div class="ctrl"><div class="lbl"><label for="${id}F">כוח F</label><output id="${id}Fo"></output></div><input type="range" id="${id}F" min="0" max="${cfg.Fmax||15}" step="0.1" value="${st.F}"></div>
+    </div>
+    <div class="row"><button id="${id}run">הפעלת ניסוי</button><button class="ghost" id="${id}add" disabled>הוספה לטבלה</button><button class="ghost" id="${id}clr">ניקוי הטבלה</button>
+      <label class="row note" style="gap:6px"><input type="checkbox" id="${id}fbd" checked> הצגת כוחות</label></div>
+    <div class="readout" id="${id}ro" aria-live="polite">קבעו כוח ולחצו "הפעלת ניסוי".</div>
+    <div class="tblwrap"><table id="${id}tb" class="data-h"></table></div>
+    <canvas height="280" id="${id}gr" aria-label="גרף תאוצה כפונקציה של כוח"></canvas>
+    <div class="fit" id="${id}fit"></div>
+  </div>`;
+  const cv=$('#'+id+'cv');
+  const el=n=>$('#'+id+n);
+  function sync(){if(!cfg.mystery){st.mA=+el('mA').value;st.mB=+el('mB').value;el('mAo').textContent=st.mA.toFixed(1)+' kg';el('mBo').textContent=st.mB.toFixed(2)+' kg';el('mA').disabled=el('mB').disabled=st.locked}
+    st.F=+el('F').value;el('Fo').textContent=st.F.toFixed(1)+' N'}
+  function accel(){const net=st.F-st.mB*g, fr=st.mu*st.mA*g;if(Math.abs(net)<=fr)return 0;return (net-Math.sign(net)*fr)/(st.mA+st.mB)}
+  function draw(){const {ctx,w,h}=setupCanvas(cv);ctx.fillStyle=css('--paper');ctx.fillRect(0,0,w,h);
+    const px=150, pulX=Math.max(70,w*.16), R=14, tableY=120, yS=tableY-26, floorY=h-14;
+    const s=st.s*px;const Aw=78,Ah=52;const Ax=pulX+Math.min(150,(w-pulX)*.3)+s;
+    // floor + table
+    ctx.fillStyle=css('--line');ctx.fillRect(0,floorY,w,3);
+    ctx.fillStyle=css('--accent-soft');ctx.fillRect(pulX,tableY,w-pulX-8,14);ctx.strokeStyle=css('--muted');ctx.lineWidth=1;ctx.strokeRect(pulX,tableY,w-pulX-8,14);
+    ctx.fillStyle=css('--line');ctx.fillRect(w-40,tableY+14,10,floorY-tableY-14);ctx.fillRect(pulX+12,tableY+14,10,floorY-tableY-14);
+    if(st.mu>0){ctx.strokeStyle=css('--muted');for(let x=pulX+4;x<w-12;x+=7){ctx.beginPath();ctx.moveTo(x,tableY);ctx.lineTo(x+4,tableY+4);ctx.stroke()}}
+    // pulley
+    ctx.strokeStyle=css('--ink');ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pulX,yS+R);ctx.lineTo(pulX+6,tableY);ctx.stroke();
+    ctx.beginPath();ctx.arc(pulX,yS+R,R,0,7);ctx.fillStyle=css('--paper');ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(pulX,yS+R,3,0,7);ctx.fillStyle=css('--ink');ctx.fill();
+    // B
+    const Bw=46,Bh=56,Bx=pulX-R-Bw/2, By=200-s;
+    ctx.strokeStyle=css('--ink');ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(Ax,yS);ctx.lineTo(pulX,yS);ctx.moveTo(pulX-R,yS+R);ctx.lineTo(pulX-R,By);ctx.stroke();
+    ctx.fillStyle=css('--accent');ctx.fillRect(Ax,tableY-Ah,Aw,Ah);ctx.fillRect(Bx,By,Bw,Bh);
+    ctx.fillStyle=css('--paper');ctx.font='700 18px "Frank Ruhl Libre", serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(cfg.mystery?'A ?':'A',Ax+Aw/2,tableY-Ah/2);ctx.fillText('B',Bx+Bw/2,By+Bh/2);
+    // spring scale + F
+    const sx=Ax+Aw, sl=46;ctx.strokeStyle=css('--muted');ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx,yS);
+    for(let i=0;i<8;i++){ctx.lineTo(sx+6+i*4.5,yS+(i%2?-6:6))}ctx.lineTo(sx+sl,yS);ctx.stroke();
+    ctx.fillStyle=css('--muted');ctx.font='11px "IBM Plex Sans Hebrew", sans-serif';ctx.fillText('מד־כוח',sx+sl/2,yS-16);
+    const Fl=Math.min(110,st.F*7);arrow(ctx,sx+sl,yS,sx+sl+Fl,yS,css('--force'),'F='+st.F.toFixed(1)+'N',[0,-14]);
+    if(st.showF){const a=accel(), T=st.mB*(g+a), sc=6, fr=st.mu*st.mA*g;
+      arrow(ctx,Ax,yS+12,Ax-Math.min(90,T*sc),yS+12,css('--force2'),'T='+T.toFixed(2),[0,14]);
+      arrow(ctx,Bx+Bw/2+12,By,Bx+Bw/2+12,By-Math.min(80,T*sc),css('--force2'),'T',[14,6]);
+      arrow(ctx,Bx+Bw/2,By+Bh,Bx+Bw/2,By+Bh+Math.min(60,st.mB*g*sc),css('--force'),'mg='+(st.mB*g).toFixed(1),[46,-4]);
+      if(fr>0&&(Math.abs(st.F-st.mB*g)>0)){const dir=Math.abs(st.F-st.mB*g)<=fr?-(Math.sign(st.F-st.mB*g)):-Math.sign(st.F-st.mB*g);const fv=Math.min(fr,Math.abs(st.F-st.mB*g));
+        arrow(ctx,Ax+Aw/2,tableY+2,Ax+Aw/2+dir*Math.min(70,fv*sc),tableY+2,css('--bad'),'f',[dir*10,10])}}
+    // direction note
+    ctx.fillStyle=css('--muted');ctx.font='12px "IBM Plex Sans Hebrew", sans-serif';ctx.textAlign='right';ctx.fillText('כיוון חיובי ←→ ימינה',w-14,20);
+    return {limR:(w-14-Aw)-(pulX+Math.min(150,(w-pulX)*.3)), limUp:200-(yS+R+14), limDown:floorY-(200+Bh), limL:(pulX+Math.min(150,(w-pulX)*.3))-(pulX+30), px};
+  }
+  function run(){if(st.running)return;sync();st.s=0;const geo=draw();const a=accel();st.running=true;el('run').disabled=true;el('add').disabled=true;
+    const maxP=a>=0?Math.min(geo.limR,geo.limUp):Math.min(geo.limL,geo.limDown);const t0=performance.now();
+    const finish=()=>{st.running=false;el('run').disabled=false;
+      let meas=a===0?0:+(a*(1+.015*gauss())+.02*gauss()).toFixed(2);st.last={F:+st.F.toFixed(1),a:meas};
+      el('ro').innerHTML=a===0?`המערכת נשארה במנוחה. תאוצה נמדדת: <span class="f">0.00 m/s²</span>`:`תאוצה נמדדת: <span class="f">${meas.toFixed(2)} m/s²</span> ${a<0?'(A נע שמאלה, B יורד)':'(A נע ימינה, B עולה)'}`;
+      el('add').disabled=false};
+    if(a===0){draw();finish();return}
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce){st.s=Math.sign(a)*maxP/geo.px*.8;draw();finish();return}
+    const step=now=>{const t=(now-t0)/1000;st.s=.5*a*t*t;if(Math.abs(st.s*geo.px)>=maxP){st.s=Math.sign(a)*maxP/geo.px;draw();finish();return}draw();requestAnimationFrame(step)};requestAnimationFrame(step)}
+  function table(){const tb=el('tb');if(!st.pts.length){tb.innerHTML='<tr><td class="note" style="font-family:var(--fb)">הטבלה ריקה. הוסיפו מדידות.</td></tr>';return}
+    tb.innerHTML=`<tr><th>F (N)</th>${st.pts.map(p=>`<td>${p[0].toFixed(1)}</td>`).join('')}</tr><tr><th>a (m/s²)</th>${st.pts.map(p=>`<td>${p[1].toFixed(2)}</td>`).join('')}</tr>`}
+  function graph(){const pos=st.pts.filter(p=>p[1]>0);const fit=pos.length>=3?linfit(pos):null;st.fit=fit;
+    const Fmax=cfg.Fmax||15;const amax=Math.max(4,...st.pts.map(p=>p[1]))*1.15;const amin=Math.min(0,...st.pts.map(p=>p[1]))*1.15;
+    const ser=[{type:'pts',data:st.pts,color:'--accent'}];if(fit)ser.unshift({type:'line',k:fit.k,b:fit.b,color:'--force',dash:[6,4],width:1.8});
+    plot(el('gr'),{xmin:0,xmax:Fmax,ymin:amin,ymax:amax,xlab:'F (N)',ylab:'a (m/s²)',series:ser});
+    el('fit').innerHTML=fit?`trend line (a > 0 only):  a = ${fit.k.toFixed(4)}·F ${fit.b<0?'−':'+'} ${Math.abs(fit.b).toFixed(3)}   ·   F-intercept = ${(-fit.b/fit.k).toFixed(2)} N   ·   n = ${pos.length}`:'קו מגמה יופיע אחרי 3 מדידות לפחות עם a > 0.';
+    cfg.onData&&cfg.onData(st)}
+  ['F','mA','mB'].forEach(n=>{const e=el(n);if(e)e.addEventListener('input',()=>{sync();st.s=0;el('add').disabled=true;draw()})});
+  el('fbd').addEventListener('change',e=>{st.showF=e.target.checked;draw()});
+  el('run').onclick=run;
+  el('add').onclick=()=>{if(!st.last)return;st.pts.push([st.last.F,st.last.a]);st.pts.sort((a,b)=>a[0]-b[0]);st.locked=true;st.last=null;el('add').disabled=true;sync();table();graph()};
+  el('clr').onclick=()=>{st.pts=[];st.locked=false;st.fit=null;sync();table();graph()};
+  if(cfg.mystery){st.mA=cfg.mA;st.mB=cfg.mB;st.mu=cfg.mu}
+  sync();draw();table();graph();
+  st.redraw=()=>{draw();graph()};
+  return st;
+}
+
+/* ---------- STATION 1 ---------- */
+const s1=$('#s1q');
+mcq(s1,{id:'q1_1',n:'1.1',st:1,text:'גוף A מונח על שולחן חלק וקשור בחוט, דרך גלגלת, לגוף B התלוי. המערכת משוחררת ממנוחה. מה נכון לגבי המתיחות T בחוט?',
+ options:['<span class="f">T = m<sub>B</sub>g</span>','<span class="f">T &lt; m<sub>B</sub>g</span>','<span class="f">T &gt; m<sub>B</sub>g</span>','<span class="f">T = 0</span>, כי שני הגופים מאיצים יחד'],correct:1,
+ why:'B מאיץ כלפי מטה, ולכן הכוח השקול עליו פונה מטה: <span class="f">m<sub>B</sub>g − T = m<sub>B</sub>a &gt; 0</span>.',hint:'כתבו את החוק השני לגוף B בלבד. לאיזה כיוון התאוצה שלו?'});
+mcq(s1,{id:'q1_2',n:'1.2',st:1,text:'באותה מערכת, מהי תאוצת המערכת?',
+ options:['<span class="f">a = m<sub>B</sub>g / m<sub>A</sub></span>','<span class="f">a = g</span>','<span class="f">a = m<sub>B</sub>g / (m<sub>A</sub>+m<sub>B</sub>)</span>','<span class="f">a = (m<sub>A</sub>−m<sub>B</sub>)g / (m<sub>A</sub>+m<sub>B</sub>)</span>'],correct:2,
+ why:'הכוח החיצוני היחיד שמניע את המערכת הוא <span class="f">m<sub>B</sub>g</span>, והוא מאיץ את שתי המסות יחד.',hint:'התייחסו למערכת כגוף אחד. אילו כוחות חיצוניים פועלים לאורך כיוון התנועה?'});
+mcq(s1,{id:'q1_3',n:'1.3',st:1,text:'ארגז נגרר על רצפה עם חיכוך במהירות קבועה של <span class="f">2 m/s</span> בכוח אופקי F. מה גודל הכוח השקול על הארגז?',
+ options:['שווה ל־F','שווה לכוח החיכוך','אפס','תלוי במהירות'],correct:2,why:'מהירות קבועה פירושה <span class="f">a = 0</span>, ולכן <span class="f">ΣF = 0</span>. כלומר F שווה בגודלו לחיכוך.'});
+mcq(s1,{id:'q1_4',n:'1.4',st:1,text:'במערכת של תחנה 2 (A על שולחן חלק, B תלוי, כוח F מושך את A ימינה), משרטטים גרף של התאוצה a כפונקציה של F. מה מייצג שיפוע הגרף?',
+ options:['<span class="f">m<sub>A</sub>+m<sub>B</sub></span>','<span class="f">1/(m<sub>A</sub>+m<sub>B</sub>)</span>','<span class="f">m<sub>B</sub>g</span>','<span class="f">1/m<sub>A</sub></span>'],correct:1,
+ why:'<span class="f">a = F/(m<sub>A</sub>+m<sub>B</sub>) − m<sub>B</sub>g/(m<sub>A</sub>+m<sub>B</sub>)</span>, ולכן השיפוע הוא <span class="f">1/(m<sub>A</sub>+m<sub>B</sub>)</span>.'});
+mcq(s1,{id:'q1_5',n:'1.5',st:1,text:'באותו ניסוי מגדילים את מסת B ומשאירים את מסת A קבועה. איך ישתנה הגרף <span class="f">a(F)</span>?',
+ options:['נקודת החיתוך עם ציר F זזה ימינה, השיפוע לא משתנה','נקודת החיתוך עם ציר F זזה ימינה, השיפוע קטן','נקודת החיתוך עם ציר F זזה שמאלה, השיפוע גדל','הגרף לא משתנה'],correct:1,
+ why:'נקודת החיתוך <span class="f">F = m<sub>B</sub>g</span> גדלה, והמסה הכוללת גדלה, ולכן השיפוע קטן.',hint:'נקודת החיתוך עם ציר F היא הכוח שבו a = 0. מה תלוי ב־m<sub>B</sub>: השיפוע, החיתוך, או שניהם?'});
+mcq(s1,{id:'q1_6',n:'1.6',st:1,text:'בחוט אידיאלי המחבר את A ו־B, הכוח שהחוט מפעיל על A והכוח שהחוט מפעיל על B:',
+ options:['שווים בגודלם ומהווים זוג כוחות לפי החוק השלישי','שווים בגודלם אך אינם זוג כוחות לפי החוק השלישי','שונים בגודלם כשהמערכת מאיצה','שווים רק כשהמערכת במנוחה'],correct:1,
+ why:'הם שווים כי החוט חסר מסה. זוג כוחות לפי החוק השלישי פועל בין שני גופים זה על זה: כאן מדובר בחוט↔A ובחוט↔B.'});
+
+/* ---------- STATION 2 ---------- */
+const sim2=createSim($('#sim2'),{id:'a',mA:1.5,mB:0.4,F:8,Fmax:15,onData:()=>{}});
+const s2=$('#s2q');
+const s2ready=()=>sim2.fit&&sim2.pts.filter(p=>p[1]>0).length>=5;
+const notReady2='אספו קודם לפחות 5 מדידות עם a > 0, כדי שיופיע קו מגמה.';
+numq(s2,{id:'q2_1',n:'2.1',st:2,label:'2.1 מסה כוללת',text:'מתוך <b>שיפוע</b> קו המגמה, חשבו את המסה הכוללת של המערכת.',unit:'kg',tol:.06,notReady:notReady2,
+ target:()=>s2ready()?sim2.mA+sim2.mB:null,okMsg:t=>`נכון. המסה הכוללת שקבעתם היא ${t.toFixed(2)} kg.`,badMsg:(v,t)=>`הערך רחוק מהמסה שקבעתם בניסוי. השיפוע הוא <span class="f">1/(m<sub>A</sub>+m<sub>B</sub>)</span>.`,
+ hint:'<span class="f">m = 1 / שיפוע</span>'});
+numq(s2,{id:'q2_2',n:'2.2',st:2,label:'2.2 מסת B',text:'מתוך נקודת החיתוך של קו המגמה עם <b>ציר F</b>, חשבו את מסת B.',unit:'kg',tol:.08,notReady:notReady2,
+ target:()=>s2ready()?sim2.mB:null,okMsg:()=>'נכון. בנקודת החיתוך a = 0, ולכן F מאזן בדיוק את משקל B.',
+ hint:'מה מתקיים בנקודה שבה <span class="f">a = 0</span>? בשולחן חלק הכוח F מאזן רק כוח אחד.'});
+numq(s2,{id:'q2_3',n:'2.3',st:2,label:'2.3 מתיחות',text:'חשבו את המתיחות בחוט כאשר <span class="f">F = 10 N</span>, עבור המסות שבחרתם. השתמשו בגרף או בחוק השני.',unit:'N',tol:.04,notReady:notReady2,
+ hint:'מצאו את a עבור <span class="f">F = 10 N</span>, ואז כתבו את החוק השני לגוף B: <span class="f">T − m<sub>B</sub>g = m<sub>B</sub>a</span>.',
+ target:()=>{if(!s2ready())return null;const F=10;return sim2.mB*(g+(F-sim2.mB*g)/(sim2.mA+sim2.mB))}});
+mcq(s2,{id:'q2_4',n:'2.4',st:2,text:'מכפילים את מסת A וחוזרים על הניסוי. מה יקרה לנקודת החיתוך של הגרף עם ציר F?',
+ options:['תוכפל','תקטן פי 2','לא תשתנה','תזוז לערך שלילי'],correct:2,why:'בשולחן חלק נקודת החיתוך היא <span class="f">m<sub>B</sub>g</span> ואינה תלויה ב־m<sub>A</sub>. רק השיפוע יקטן. אפשר לבדוק בסימולציה.'});
+
+/* ---------- STATION 3 ---------- */
+function drawS3(){const A=[[0,0],[2,5],[3.5,5]],B=[[0,0],[2,5],[3.5,20]];
+  plot($('#c3'),{xmin:0,xmax:3.5,ymin:0,ymax:20,xstep:.5,ystep:2.5,xlab:'t (s)',ylab:'v (m/s)',series:[{type:'poly',data:A,color:'--accent',width:2.5},{type:'poly',data:B,color:'--force',width:2.5,dash:[7,4]}],
+  labels:[{text:'קו I',x:3.2,y:6.6,color:'--accent'},{text:'קו II',x:2.9,y:16.5,color:'--force'}]})}
+const s3=$('#s3q');
+mcq(s3,{id:'q3_1',n:'3.1',st:3,text:'איזה קו מתאר את גוף B אחרי קריעת החוט, ומדוע?',options:['קו I, כי B ממשיך בתנועה קצובה','קו II, כי אחרי הקריעה פועל על B רק כוח הכובד','קו I, כי B נעצר','קו II, כי החוט ממשיך למשוך את B'],correct:1,
+ why:'אחרי הקריעה B בנפילה חופשית (שיפוע 10). על A לא פועל כוח שקול, ולכן הוא נע במהירות קבועה.'});
+numq(s3,{id:'q3_2',n:'3.2',st:3,label:'3.2 תאוצה',text:'מהי תאוצת המערכת לפני קריעת החוט?',unit:'m/s²',target:2.5,hint:'שיפוע הגרף בקטע <span class="f">0–2 s</span>.',sol:'<span class="f">a = Δv/Δt = 5/2 = 2.5 m/s²</span>'});
+numq(s3,{id:'q3_3',n:'3.3',st:3,label:'3.3 מסת A',text:'חשבו את מסת גוף A.',unit:'kg',target:3,hint:'<span class="f">a = m<sub>B</sub>g/(m<sub>A</sub>+m<sub>B</sub>)</span>. בודדו את m<sub>A</sub>.',sol:'<span class="f">2.5 = 1·10/(m<sub>A</sub>+1)</span> ⇐ <span class="f">m<sub>A</sub>+1 = 4</span> ⇐ <span class="f">m<sub>A</sub> = 3 kg</span>'});
+numq(s3,{id:'q3_4',n:'3.4',st:3,label:'3.4 מתיחות',text:'מה הייתה המתיחות בחוט לפני הקריעה?',unit:'N',target:7.5,hint:'אפשר להשתמש בגוף A (רק T פועל עליו בכיוון התנועה) או בגוף B.',sol:'<span class="f">T = m<sub>A</sub>a = 3·2.5 = 7.5 N</span>. בדיקה דרך B: <span class="f">m<sub>B</sub>g − T = m<sub>B</sub>a</span> ⇐ <span class="f">10 − 7.5 = 2.5</span> ✓'});
+numq(s3,{id:'q3_5',n:'3.5',st:3,label:'3.5 העתק',text:'איזה מרחק עבר גוף A בין <span class="f">t = 0</span> ל־<span class="f">t = 3.5 s</span>?',unit:'m',target:12.5,hint:'השטח שמתחת לקו I.',sol:'משולש: <span class="f">½·2·5 = 5 m</span>. מלבן: <span class="f">5·1.5 = 7.5 m</span>. סה״כ <span class="f">12.5 m</span>.'});
+
+/* ---------- STATION 4 ---------- */
+const D4=[[20,1.4],[30,3.6],[40,5.4],[50,7.6],[60,9.5]];
+$('#t4').innerHTML=`<tr><th>F (N)</th>${D4.map(p=>`<td>${p[0]}</td>`).join('')}</tr><tr><th>a (m/s²)</th>${D4.map(p=>`<td>${p[1]}</td>`).join('')}</tr>`;
+function drawFig4(){const cv=$('#c4fig');const {ctx,w,h}=setupCanvas(cv);ctx.fillStyle=css('--paper');ctx.fillRect(0,0,w,h);
+  const ang=Math.PI/6,W=Math.min(w-90,(h-60)/(.72*Math.tan(ang))),x0=(w-W*.72)/2-20,yb=h-16;const top=[x0+W*.72,yb-W*.72*Math.tan(ang)];
+  ctx.fillStyle=css('--accent-soft');ctx.strokeStyle=css('--ink');ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,yb);ctx.lineTo(top[0],yb);ctx.lineTo(top[0],top[1]);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=css('--ink');ctx.font='italic 14px "IBM Plex Mono", monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('α',x0+48,yb-12);
+  ctx.beginPath();ctx.arc(x0,yb,34,-ang,0);ctx.stroke();
+  const R=11,pc=[top[0]+6,top[1]-R+3];ctx.beginPath();ctx.arc(pc[0],pc[1],R,0,7);ctx.fillStyle=css('--paper');ctx.fill();ctx.stroke();
+  const t=.55,bx=x0+(top[0]-x0)*t,by=yb+(top[1]-yb)*t;ctx.save();ctx.translate(bx,by);ctx.rotate(-ang);ctx.fillStyle=css('--accent');ctx.fillRect(-26,-34,52,34);
+  ctx.fillStyle=css('--paper');ctx.font='700 15px "IBM Plex Mono", monospace';ctx.fillText('m₁',0,-17);ctx.strokeStyle=css('--ink');ctx.beginPath();ctx.moveTo(26,-17);ctx.lineTo((1-t)*Math.hypot(top[0]-x0,top[1]-yb)-6,-17);ctx.stroke();
+  arrow(ctx,-26,-17,-90,-17,css('--force'),'F',[-8,-12]);ctx.restore();
+  const hx=pc[0]+R;ctx.beginPath();ctx.moveTo(hx,pc[1]);ctx.lineTo(hx,pc[1]+45);ctx.strokeStyle=css('--ink');ctx.stroke();
+  ctx.fillStyle=css('--accent');ctx.fillRect(hx-14,pc[1]+45,32,34);ctx.fillStyle=css('--paper');ctx.fillText('m₂',hx+2,pc[1]+62);
+  ctx.fillStyle=css('--muted');ctx.font='12px "IBM Plex Sans Hebrew", sans-serif';ctx.textAlign='right';ctx.fillText('הכיוון החיובי: m₁ במורד המדרון',w-10,16)}
+const s4=$('#s4q');
+// FBD checklist
+(function(){QLIST.push({id:'q4_1',label:'4א תרשים כוחות',station:4});const d=document.createElement('div');d.className='q';
+ const F=[['כוח הכובד m₁g',1],['כוח נורמלי N, ניצב למדרון',1],['מתיחות T, במעלה המדרון',1],['הכוח F, במורד המדרון',1],['כוח חיכוך במעלה המדרון',0],['"כוח התנועה" בכיוון התאוצה',0],['כוח הכובד של m₂',0]];
+ d.innerHTML=`<div class="qt"><span class="qn">א.</span>סמנו את <b>כל</b> הכוחות הפועלים על <span class="f">m₁</span> במהלך התנועה. (שרטטו גם במחברת תרשים כוחות לכל אחד מהגופים.)</div>
+ <div class="checks">${F.map((f,i)=>`<label><input type="checkbox" id="fb4_${i}" value="${i}"> ${f[0]}</label>`).join('')}</div><div class="row"><button class="ghost">בדיקה</button></div><div class="out" aria-live="polite"></div>`;
+ s4.appendChild(d);const out=d.querySelector('.out');
+ const chk=(silent)=>{const sel=F.map((f,i)=>d.querySelector('#fb4_'+i).checked?1:0);const ok=sel.every((v,i)=>v===F[i][1]);
+  S.answers.q4_1={v:sel.join(''),ok,shown:F.filter((f,i)=>sel[i]).map(f=>f[0]).join(', ')};
+  out.innerHTML=fbHTML(ok,ok?'נכון. ארבעה כוחות: <span class="f">m₁g, N, T, F</span>. המדרון חלק, ו"כוח תנועה" אינו כוח.':'עדיין לא. בדקו: האם המדרון מחוספס? האם יש גוף שמפעיל את "כוח התנועה"? האם m₂ נוגע ב־m₁?');if(!silent){persist();update()}};
+ d.querySelector('button').onclick=()=>chk(false);
+ if(S.answers.q4_1&&S.answers.q4_1.v){S.answers.q4_1.v.split('').forEach((c,i)=>d.querySelector('#fb4_'+i).checked=c==='1');chk(true)}})();
+mcq(s4,{id:'q4_2',n:'ב.',st:4,label:'4ב ביטוי לתאוצה',text:'איזה ביטוי מתאר את תאוצת המערכת a כפונקציה של F?',
+ options:['<span class="f">a = (F + mg·sinα − mg) / 2m</span>','<span class="f">a = (F − mg·sinα + mg) / 2m</span>','<span class="f">a = (F + mg·sinα − mg) / m</span>','<span class="f">a = (F + mg·cosα − mg) / 2m</span>'],correct:0,
+ why:'לאורך כיוון התנועה: F ורכיב הכובד <span class="f">mg·sinα</span> במורד, משקל m₂ נגד. המסה הכוללת 2m. עם <span class="f">α = 30°</span>: <span class="f">a = F/2m − g/4</span>.',
+ hint:'כתבו את החוק השני לכל גוף בנפרד וחברו את המשוואות כדי ש־T יצטמצם.'});
+// fit tool
+(function(){const d=document.createElement('div');d.className='q';
+ d.innerHTML=`<div class="qt"><span class="qn">ג.</span>שרטטו גרף של a כפונקציה של F והעבירו את הקו הישר המתאים ביותר. הזיזו את המחוונים עד שהקו עובר קרוב ככל האפשר לכל הנקודות.</div>
+ <div class="lab"><canvas id="c4" height="300" aria-label="גרף תאוצה כפונקציה של כוח עם קו מגמה ידני"></canvas>
+ <div class="ctrls"><div class="ctrl"><div class="lbl"><label for="k4">שיפוע</label><output id="k4o"></output></div><input type="range" id="k4" min="0.05" max="0.4" step="0.002" value="0.15"></div>
+ <div class="ctrl"><div class="lbl"><label for="b4">חיתוך עם ציר a</label><output id="b4o"></output></div><input type="range" id="b4" min="-6" max="3" step="0.02" value="0"></div></div>
+ <div class="fit" id="fit4"></div></div>`;
+ s4.appendChild(d);
+ const rd=()=>{const k=+$('#k4').value,b=+$('#b4').value;$('#k4o').textContent=k.toFixed(3);$('#b4o').textContent=b.toFixed(2);
+  const sse=D4.reduce((s,[x,y])=>s+(y-(k*x+b))**2,0);
+  plot($('#c4'),{xmin:0,xmax:70,ymin:-4,ymax:12,xstep:10,ystep:2,xlab:'F (N)',ylab:'a (m/s²)',series:[{type:'line',k,b,color:'--force',width:2},{type:'pts',data:D4,color:'--accent'}]});
+  $('#fit4').textContent=`your line: a = ${k.toFixed(3)}·F ${b<0?'−':'+'} ${Math.abs(b).toFixed(2)}   ·   sum of squared residuals = ${sse.toFixed(2)}  ${sse<.4?'✓ excellent fit':sse<1.5?'· close':''}`};
+ ['k4','b4'].forEach(i=>$('#'+i).addEventListener('input',rd));S.redraw4=rd;})();
+numq(s4,{id:'q4_3',n:'ד.',st:4,label:'4ד שיפוע',text:'מהו שיפוע הגרף?',unit:'kg⁻¹',target:.202,tol:.08,hint:'קראו את השיפוע מהקו שהתאמתם, או חשבו מתוך שתי נקודות רחוקות על הקו (לא בהכרח נקודות מדידה).',sol:'קו ההתאמה הטוב ביותר: <span class="f">a ≈ 0.202·F − 2.58</span>.'});
+numq(s4,{id:'q4_4',n:'ה.',st:4,label:'4ה מסה m',text:'היעזרו בשיפוע ובביטוי מסעיף ב וחשבו את המסה m.',unit:'kg',target:2.5,tol:.08,hint:'לפי סעיף ב, השיפוע שווה ל־<span class="f">1/2m</span>.',sol:'<span class="f">1/2m = 0.2</span> ⇐ <span class="f">m ≈ 2.5 kg</span>'});
+numq(s4,{id:'q4_5',n:'ו.',st:4,label:'4ו כוח למהירות קבועה',text:'היעזרו בגרף וקבעו מהו גודל הכוח F שעבורו המערכת תנוע במהירות קבועה.',unit:'N',target:12.5,tol:.08,hint:'מהירות קבועה ⇐ <span class="f">a = 0</span>. היכן הקו חותך את ציר F?',sol:'<span class="f">0 = 0.2F − 2.5</span> ⇐ <span class="f">F ≈ 12.5 N</span>. בדיקה: <span class="f">F = mg − mg·sinα = 25 − 12.5 = 12.5 N</span>.'});
+textq(s4,{id:'t4_6',n:'ז.',text:'הסבירו במילים מדוע בכוח שמצאתם בסעיף ו המערכת יכולה לנוע במהירות קבועה (ולא חייבת להיות במנוחה). מה צריך לקרות ברגע ההתחלה?',
+ sol:'הכוח השקול על המערכת אפס, ולכן <span class="f">a = 0</span>: המהירות לא משתנה, מכל ערך שהוא (החוק הראשון). כדי שתהיה תנועה, צריך לתת למערכת מהירות התחלתית (דחיפה קצרה) או להפעיל את הכוח כשהמערכת כבר בתנועה.'});
+
+/* ---------- STATION 5 ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let SEED=saved.seed||Math.floor(Math.random()*90000)+10000;
+const rnd=mulberry(SEED);const MA=Math.round((1+2*rnd())*10)/10, MU=Math.round((.1+.25*rnd())*100)/100;
+const sim5=createSim($('#sim5'),{id:'b',mystery:true,mA:MA,mB:.5,mu:MU,F:12,Fmax:25});
+$('#sim5').insertAdjacentHTML('afterbegin',`<p class="note">מספר ניסוי אישי: <span class="tag">#${SEED}</span></p>`);
+const s5=$('#s5q');
+numq(s5,{id:'q5_1',n:'5.1',st:5,label:'5.1 מסת A',text:'מהי מסת גוף A?',unit:'kg',target:MA,tol:.08,okMsg:()=>'נכון!',badMsg:()=>'לא מדויק. הוסיפו מדידות בטווח רחב של כוחות, ובדקו: <span class="f">m<sub>A</sub> = 1/שיפוע − m<sub>B</sub></span>.'});
+numq(s5,{id:'q5_2',n:'5.2',st:5,label:'5.2 מקדם חיכוך',text:'מהו מקדם החיכוך הקינטי μ בין A לשולחן?',unit:'',target:MU,tol:.12,abs:.025,okMsg:()=>'נכון! מצאתם את שני הנעלמים מתוך גרף אחד.',badMsg:()=>'לא מדויק. בנקודת החיתוך עם ציר F: <span class="f">F₀ = m<sub>B</sub>g + μm<sub>A</sub>g</span>.'});
+textq(s5,{id:'t5_3',n:'5.3',text:'תארו בקצרה את שיטת המדידה שלכם: אילו כוחות בחרתם, ומדוע לא השתמשתם במדידות שבהן המערכת נשארה במנוחה?',
+ sol:'בחרנו כוחות שבהם A נע ימינה (<span class="f">a &gt; 0</span>), כי רק אז החיכוך קינטי, קבוע בגודלו ופונה שמאלה, והקשר <span class="f">a(F)</span> לינארי. במנוחה החיכוך סטטי והוא משתנה עם F, כך שהנקודות אינן על אותו קו.'});
+
+/* ---------- summary ---------- */
+function update(){const ids=QLIST.map(q=>q.id);const ok=ids.filter(i=>S.answers[i]&&S.answers[i].ok).length;
+  $('#scoreBig').textContent=ok+'/'+ids.length;$('#scoreNote').textContent='תשובות נכונות · '+ids.filter(i=>S.answers[i]).length+' נענו';
+  const name=$('#sname').value||'—',cls=$('#sclass').value||'—';
+  let r=`משימה מסכמת – החוק השני של ניוטון\nשם: ${name}   כיתה: ${cls}\nציון אוטומטי: ${ok}/${ids.length}\n`;
+  let cur=0;QLIST.forEach(q=>{if(q.station!==cur){cur=q.station;r+=`\n— תחנה ${cur} —\n`}const a=S.answers[q.id];r+=`${q.label}: ${a?(a.shown+'  '+(a.ok?'✓':'✗')):'לא נענה'}\n`;
+    if(q.id==='q4_5'&&S.texts.t4_6)r+=`ז (הסבר): ${S.texts.t4_6}\n`});
+  if(sim2.pts.length)r+=`\nמדידות תחנה 2 (mA=${sim2.mA}kg, mB=${sim2.mB}kg):\n${sim2.pts.map(p=>`F=${p[0]}N → a=${p[1]}m/s²`).join('\n')}\n`;
+  r+=`\nניסוי מסתורי #${SEED}${S.texts.t5_3?`\nשיטה: ${S.texts.t5_3}`:''}\n`;
+  $('#report').textContent=r}
+['#sname','#sclass'].forEach(s=>$(s).addEventListener('input',()=>{persist();update()}));
+$('#sname').value=saved.name||'';$('#sclass').value=saved.cls||'';
+$('#copyBtn').onclick=()=>{const t=$('#report').textContent;const done=()=>$('#copyMsg').textContent='הסיכום הועתק. הדביקו אותו בתיבת הטקסט של המטלה.';
+  const fallback=()=>{const rg=document.createRange();rg.selectNodeContents($('#report'));const sl=getSelection();sl.removeAllRanges();sl.addRange(rg);$('#copyMsg').textContent='הטקסט סומן. העתיקו אותו ידנית (Ctrl+C).'};
+  try{navigator.clipboard.writeText(t).then(done,fallback)}catch(e){fallback()}};
+// hook sim2 table changes into summary
+const origAdd=$('#aadd').onclick;$('#aadd').onclick=()=>{origAdd();update()};const origClr=$('#aclr').onclick;$('#aclr').onclick=()=>{origClr();update()};
+function redrawAll(){sim2.redraw();sim5.redraw();drawS3();drawFig4();S.redraw4()}
+redrawAll();persist();update();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redrawAll,120)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(document.fonts)document.fonts.ready.then(redrawAll);
+})();
+</script>
+
+</body></html>

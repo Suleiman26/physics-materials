@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סימולציה – פונקציית מקום-זמן בנפילה חופשית</title>
+<style>:root{color-scheme:light}</style>
+<style>
+  :root{
+    --bg:#f7f8fb; --panel:#ffffff; --ink:#1d2433; --muted:#6b7385; --line:#e3e6ee;
+    --curve:#2f6fdf; --pt:#e4572e; --vel:#17a673; --sym:#9b51e0; --acc:#2f6fdf;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Rubik","Segoe UI","Arial Hebrew",Arial,sans-serif}
+  .app{display:grid;grid-template-columns:290px 1fr;gap:14px;height:100vh;padding:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow:auto}
+  h1{font-size:17px;margin:0 0 4px}
+  .formula{direction:ltr;text-align:center;font-family:"Cambria Math","Times New Roman",serif;
+    font-size:17px;background:#f1f4fb;border-radius:10px;padding:8px;margin:8px 0 12px}
+  .group{margin:12px 0}
+  .group label.t{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}
+  .group label.t b{direction:ltr;font-variant-numeric:tabular-nums;color:var(--acc)}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;border:0;background:#fff;padding:7px 4px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:var(--acc);color:#fff}
+  .chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+  .chips button:hover{border-color:var(--acc)}
+  .check{display:flex;align-items:center;gap:8px;font-size:14px;margin:7px 0;cursor:pointer}
+  .check input{width:17px;height:17px;accent-color:var(--acc)}
+  .sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle}
+  .row{display:flex;gap:8px}
+  .btn{flex:1;border:0;border-radius:10px;padding:9px;font:inherit;font-size:14px;cursor:pointer;background:var(--acc);color:#fff}
+  .btn.ghost{background:#eef2fb;color:var(--ink)}
+  .readout{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+  .readout .r{display:flex;justify-content:space-between;margin:4px 0}
+  .readout .r b{direction:ltr;font-variant-numeric:tabular-nums}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none;user-select:none}
+  .readout td{padding:3px 2px;font-variant-numeric:tabular-nums}
+  .readout td:first-child{color:var(--muted)}
+  @media (max-width:760px){.app{grid-template-columns:1fr;height:auto}.stage{height:70vh}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="panel">
+    <h1>פונקציית מקום-זמן בנפילה חופשית</h1>
+    <div class="formula" id="formula">y(t) = y₀ + v₀t + ½at²</div>
+
+    <div class="group">
+      <label class="t">כיוון הציר החיובי</label>
+      <div class="seg">
+        <button id="dirUp" class="on">⬆ למעלה (a = −g)</button>
+        <button id="dirDown">⬇ למטה (a = +g)</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <label class="t">מקום התחלתי y₀ <b id="y0v"></b></label>
+      <input type="range" id="y0" min="-60" max="60" step="0.5" value="0">
+    </div>
+    <div class="group">
+      <label class="t">מהירות התחלתית v₀ <b id="v0v"></b></label>
+      <input type="range" id="v0" min="-40" max="40" step="0.5" value="20">
+    </div>
+    <div class="group">
+      <label class="t">תאוצת הנפילה g <b id="gv"></b></label>
+      <input type="range" id="g" min="1" max="25" step="0.1" value="9.8">
+      <div class="chips">
+        <button data-g="9.8">כדור הארץ 9.8</button>
+        <button data-g="10">10</button>
+        <button data-g="3.7">מאדים 3.7</button>
+        <button data-g="1.6">ירח 1.6</button>
+      </div>
+    </div>
+    <div class="group">
+      <label class="t">טווח זמן מוצג <b id="tmv"></b></label>
+      <input type="range" id="tmax" min="1" max="12" step="0.5" value="5">
+    </div>
+
+    <label class="check"><input type="checkbox" id="showVel" checked><span class="sw" style="background:var(--vel)"></span> חץ וקטור המהירות</label>
+    <label class="check"><input type="checkbox" id="showSym" checked><span class="sw" style="background:var(--sym)"></span> קו סימטרייה דרך הקודקוד</label>
+    <label class="check"><input type="checkbox" id="showBall" checked> הצג את הגוף בתנועה</label>
+
+    <div class="row">
+      <button class="btn" id="play">▶ הפעל</button>
+      <button class="btn ghost" id="reset">↺ איפוס</button>
+    </div>
+
+    <label class="check"><input type="checkbox" id="showB"><span class="sw" style="background:#d4a017"></span> נקודה שנייה B</label>
+    <div class="row" id="bRow" style="display:none;margin-top:4px">
+      <button class="btn ghost" id="mirrorB">↔ הצב את B סימטרית ל-A</button>
+    </div>
+
+    <div class="group">
+      <label class="t">זמן הנקודה הפעילה (<span id="actName">A</span>)</label>
+      <input type="number" id="tIn" step="0.01" min="0" style="width:100%;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;direction:ltr">
+    </div>
+
+    <div class="readout">
+      <table style="width:100%;font-size:13.5px;border-collapse:collapse;direction:rtl">
+        <tr style="color:var(--muted)"><td></td><td style="color:#e4572e;font-weight:700">A</td><td id="hB" style="color:#b8860b;font-weight:700">B</td></tr>
+        <tr><td>t (s)</td><td dir="ltr" id="aT"></td><td dir="ltr" id="bT"></td></tr>
+        <tr><td>y (m)</td><td dir="ltr" id="aY"></td><td dir="ltr" id="bY"></td></tr>
+        <tr><td>v (m/s)</td><td dir="ltr" id="aV"></td><td dir="ltr" id="bV"></td></tr>
+        <tr><td>t − t<sub>קודקוד</sub></td><td dir="ltr" id="aD"></td><td dir="ltr" id="bD"></td></tr>
+      </table>
+      <div class="r"><span>קודקוד (t, y)</span><b id="rvx">—</b></div>
+      <div id="symMsg" style="display:none;margin-top:6px;padding:7px 9px;border-radius:8px;background:#f2e9fc;color:#6a2bb0;font-size:13px;line-height:1.45"></div>
+    </div>
+    <div class="hint">גררו נקודה על הגרף – היא נצמדת לקודקוד ולנקודה הסימטרית. החיצים ← → במקלדת מזיזים את הנקודה הפעילה ב-0.01 s (עם Shift ב-0.1 s). החלפת כיוון הציר שומרת על אותה תנועה פיזיקלית – רק הסימנים מתהפכים.</div>
+  </div>
+
+  <div class="stage"><canvas id="c"></canvas></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = { up:true, y0:0, v0:20, g:9.8, tmax:5, pts:[1,3.08], act:0, playing:false, snap:null };
+const cv = $('c'), ctx = cv.getContext('2d');
+let W=0,H=0,DPR=1, view=null, queued=false;
+
+const a  = () => S.up ? -S.g : S.g;
+const y  = t => S.y0 + S.v0*t + 0.5*a()*t*t;
+const v  = t => S.v0 + a()*t;
+const tv = () => -S.v0/a();
+const fmt = (x,d=2) => (Math.abs(x)<0.005?0:x).toFixed(d);
+const hasB = () => $('showB').checked;
+const COL = ['#e4572e','#d4a017'];
+
+function req(){ if(!queued){ queued=true; requestAnimationFrame(()=>{queued=false; draw();}); } }
+
+function resize(){
+  const r = cv.getBoundingClientRect(); DPR = window.devicePixelRatio||1;
+  W=r.width; H=r.height; cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0); draw();
+}
+function niceStep(range){
+  const raw = range/8, p = Math.pow(10,Math.floor(Math.log10(raw))), n = raw/p;
+  return (n<1.5?1:n<3.5?2:n<7.5?5:10)*p;
+}
+function computeView(){
+  let lo=Infinity, hi=-Infinity;
+  for(let i=0;i<=200;i++){ const yy=y(S.tmax*i/200); lo=Math.min(lo,yy); hi=Math.max(hi,yy); }
+  lo=Math.min(lo,0); hi=Math.max(hi,0);
+  const pad=Math.max((hi-lo)*0.08,1); lo-=pad; hi+=pad;
+  const ballW = $('showBall').checked ? 90 : 0;
+  const L=62+ballW, R=24, T=24, B=46;
+  return {lo,hi,L,R,T,B,ballW,
+    X:t=>L+(t/S.tmax)*(W-L-R),
+    Y:yy=>T+(hi-yy)/(hi-lo)*(H-T-B),
+    invX:px=>(px-L)/(W-L-R)*S.tmax};
+}
+function arrow(x1,y1,x2,y2,color,w=3){
+  const ang=Math.atan2(y2-y1,x2-x1), len=Math.hypot(x2-x1,y2-y1); if(len<2) return;
+  const h=Math.min(13,len*0.5);
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=w; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-h*0.6*Math.cos(ang),y2-h*0.6*Math.sin(ang)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-h*Math.cos(ang-0.45),y2-h*Math.sin(ang-0.45));
+  ctx.lineTo(x2-h*Math.cos(ang+0.45),y2-h*Math.sin(ang+0.45)); ctx.closePath(); ctx.fill();
+}
+function label(text,x,y,color,align='left',bg=true){
+  ctx.font='600 13px Rubik,Segoe UI,Arial'; ctx.textAlign=align; ctx.textBaseline='middle';
+  const w=ctx.measureText(text).width;
+  if(align==='left') x=Math.min(x,W-w-8); else if(align==='right') x=Math.max(x,w+8);
+  if(bg){ const x0=align==='left'?x-5:align==='right'?x-w-5:x-w/2-5;
+    ctx.fillStyle='rgba(255,255,255,.9)'; ctx.fillRect(x0,y-10,w+10,20); }
+  ctx.fillStyle=color; ctx.fillText(text,x,y);
+}
+function isSym(){
+  if(!hasB()) return false; const t0=tv();
+  return Math.abs((S.pts[0]+S.pts[1])/2 - t0) < 0.006 && Math.abs(S.pts[0]-S.pts[1])>0.01;
+}
+
+function drawPoint(i){
+  const {X,Y,L,T,B,hi,lo}=view, t=S.pts[i], px=X(t), py=Y(y(t)), vv=v(t), c=COL[i];
+  const y0px=Math.min(Math.max(Y(0),T),H-B);
+  ctx.setLineDash([4,4]); ctx.strokeStyle=c+'88'; ctx.lineWidth=1.3;
+  ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,y0px); ctx.moveTo(px,py); ctx.lineTo(L,py); ctx.stroke(); ctx.setLineDash([]);
+  if($('showVel').checked){
+    const sx=(W-L-view.R)/S.tmax, syy=(H-T-B)/(hi-lo);
+    let dx=sx, dy=-vv*syy; const n=Math.hypot(dx,dy); dx/=n; dy/=n;
+    const len=Math.min(160,18+Math.abs(vv)*4.5);
+    ctx.setLineDash([2,5]); ctx.strokeStyle='rgba(23,166,115,.45)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(px-dx*900,py-dy*900); ctx.lineTo(px+dx*900,py+dy*900); ctx.stroke(); ctx.setLineDash([]);
+    if(Math.abs(vv)>0.01) arrow(px,py,px+dx*len,py+dy*len,'#17a673',3.5);
+    label(`v = ${fmt(vv)} m/s`,px+dx*len+8,py+dy*len-14,'#17a673','left');
+  }
+  const r = i===S.act ? 8 : 6.5;
+  ctx.fillStyle=c; ctx.strokeStyle='#fff'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.arc(px,py,r,0,7); ctx.fill(); ctx.stroke();
+  if(i===S.act){ ctx.strokeStyle=c; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(px,py,r+4,0,7); ctx.stroke(); }
+  label(`${i?'B':'A'} (${fmt(t)} s , ${fmt(y(t))} m)`,px+12,py+20,c,'left');
+}
+
+function draw(){
+  if(!W) return;
+  view=computeView(); const {X,Y,L,R,T,B,lo,hi,ballW}=view;
+  ctx.clearRect(0,0,W,H); ctx.direction='ltr';
+
+  const sy=niceStep(hi-lo), st=niceStep(S.tmax);
+  ctx.lineWidth=1; ctx.font='12px Rubik,Segoe UI,Arial'; ctx.fillStyle='#6b7385';
+  for(let k=Math.ceil(lo/sy)*sy;k<=hi;k+=sy){
+    ctx.strokeStyle=Math.abs(k)<1e-9?'#9aa3b5':'#eef0f5'; ctx.beginPath(); ctx.moveTo(L,Y(k)); ctx.lineTo(W-R,Y(k)); ctx.stroke();
+    ctx.fillStyle='#6b7385'; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText(+k.toFixed(6),L-8,Y(k));
+  }
+  for(let k=0;k<=S.tmax+1e-9;k+=st){
+    ctx.strokeStyle=k===0?'#9aa3b5':'#eef0f5'; ctx.beginPath(); ctx.moveTo(X(k),T); ctx.lineTo(X(k),H-B); ctx.stroke();
+    ctx.fillStyle='#6b7385'; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(+k.toFixed(6),X(k),H-B+6);
+  }
+  const y0px=Math.min(Math.max(Y(0),T),H-B);
+  arrow(L,y0px,W-R+8,y0px,'#1d2433',1.6);
+  arrow(L,H-B,L,T-10,'#1d2433',1.6);
+  label('t (s)',W-R-34,y0px-16,'#1d2433','left',false);
+  label('y (m)',L+8,T+2,'#1d2433','left',false);
+  label(S.up?'⬆ כיוון חיובי: למעלה':'⬇ כיוון חיובי: למטה',W-R-6,T+4,'#6b7385','right',true);
+
+  const t0=tv(), symOn=$('showSym').checked && t0>0 && t0<=S.tmax;
+  if(symOn){
+    ctx.setLineDash([7,6]); ctx.strokeStyle='#9b51e0'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(X(t0),T); ctx.lineTo(X(t0),H-B); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#9b51e0'; ctx.beginPath(); ctx.arc(X(t0),Y(y(t0)),5,0,7); ctx.fill();
+    label(`t = ${fmt(t0)} s`,X(t0)+6,H-B-14,'#9b51e0','left');
+    if(!hasB()){ // ghost mirror of A
+      const tm=2*t0-S.pts[0];
+      if(tm>=0 && tm<=S.tmax && Math.abs(tm-S.pts[0])>0.02){
+        ctx.strokeStyle='#9b51e0'; ctx.fillStyle='#fff'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(X(tm),Y(y(tm)),5,0,7); ctx.fill(); ctx.stroke();
+      }
+    }
+  }
+  // chord between A and B (horizontal when symmetric)
+  if(hasB()){
+    const sym=isSym();
+    ctx.setLineDash(sym?[]:[3,4]); ctx.strokeStyle=sym?'#9b51e0':'rgba(155,81,224,.45)'; ctx.lineWidth=sym?2.5:1.5;
+    ctx.beginPath(); ctx.moveTo(X(S.pts[0]),Y(y(S.pts[0]))); ctx.lineTo(X(S.pts[1]),Y(y(S.pts[1]))); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  ctx.save(); ctx.beginPath(); ctx.rect(L,T-10,W-L-R+10,H-T-B+10); ctx.clip();
+  ctx.strokeStyle='#2f6fdf'; ctx.lineWidth=3; ctx.beginPath();
+  for(let i=0;i<=400;i++){ const t=S.tmax*i/400; i?ctx.lineTo(X(t),Y(y(t))):ctx.moveTo(X(t),Y(y(t))); }
+  ctx.stroke(); ctx.restore();
+
+  if(S.snap!==null){ ctx.strokeStyle='#9b51e0'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X(S.snap),Y(y(S.snap)),14,0,7); ctx.stroke(); }
+
+  if(hasB()) drawPoint(1-S.act);
+  drawPoint(S.act);
+
+  if($('showBall').checked){
+    const bx=18+ballW/2, t=S.pts[S.act], vv=v(t);
+    ctx.fillStyle='#f3f5fa'; ctx.fillRect(14,T-10,ballW-8,H-T-B+10);
+    ctx.strokeStyle='#c9cfdc'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(bx,T); ctx.lineTo(bx,H-B); ctx.stroke();
+    ctx.fillStyle='#6b7385'; ctx.font='11px Rubik,Segoe UI,Arial'; ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText('הגוף', bx, H-B+6);
+    for(let k=0;k<=8;k++){ const tk=t*k/8; ctx.fillStyle='rgba(47,111,223,.13)'; ctx.beginPath(); ctx.arc(bx,Y(y(tk)),5,0,7); ctx.fill(); }
+    const by=Y(y(t));
+    if($('showVel').checked && Math.abs(vv)>0.01)
+      arrow(bx+18,by,bx+18,by-Math.sign(vv)*Math.min(110,10+Math.abs(vv)*3.2),'#17a673',3);
+    ctx.fillStyle=COL[S.act]; ctx.strokeStyle='#fff'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(bx,by,9,0,7); ctx.fill(); ctx.stroke();
+  }
+  readouts();
+}
+
+function readouts(){
+  const t0=tv();
+  [0,1].forEach(i=>{
+    const k=i?'b':'a', t=S.pts[i], on=i===0||hasB();
+    $(k+'T').textContent=on?fmt(t):'—'; $(k+'Y').textContent=on?fmt(y(t)):'—';
+    $(k+'V').textContent=on?fmt(v(t)):'—'; $(k+'D').textContent=on&&t0>0?(t-t0>=0?'+':'')+fmt(t-t0):'—';
+  });
+  $('rvx').textContent = t0>0 ? `(${fmt(t0)} s , ${fmt(y(t0))} m)` : 'אין (t>0)';
+  $('actName').textContent = S.act?'B':'A';
+  if(document.activeElement!==$('tIn')) $('tIn').value = fmt(S.pts[S.act]);
+  $('tIn').max = S.tmax;
+  const m=$('symMsg');
+  if(isSym()){
+    m.style.display='block';
+    m.textContent=`✓ A ו-B סימטריות: מרחק שווה (${fmt(Math.abs(S.pts[0]-t0))} s) משני צדי הקודקוד, אותו מקום y = ${fmt(y(S.pts[0]))} m, ומהירויות שוות בגודלן והפוכות בכיוונן (${fmt(v(S.pts[0]))} ו-${fmt(v(S.pts[1]))} m/s).`;
+  } else m.style.display='none';
+  const A=a(), sgn=x=>x<0?'− '+fmt(-x,1):'+ '+fmt(x,1);
+  $('formula').textContent=`y(t) = ${fmt(S.y0,1)} ${sgn(S.v0)}·t ${sgn(A/2)}·t²`;
+}
+
+function clampT(t){ return Math.max(0,Math.min(S.tmax,t)); }
+function mirrorB(){
+  const t0=tv(); let tm=2*t0-S.pts[0];
+  if(t0<=0 || tm<0 || tm>S.tmax){ tm=clampT(S.pts[0]+1); }
+  S.pts[1]=tm; req();
+}
+
+function sync(){
+  S.y0=+$('y0').value; S.v0=+$('v0').value; S.g=+$('g').value; S.tmax=+$('tmax').value;
+  S.pts=S.pts.map(clampT);
+  $('y0v').textContent=fmt(S.y0,1)+' m'; $('v0v').textContent=fmt(S.v0,1)+' m/s';
+  $('gv').textContent=fmt(S.g,1)+' m/s²'; $('tmv').textContent=fmt(S.tmax,1)+' s';
+  req();
+}
+['y0','v0','g','tmax'].forEach(id=>$(id).addEventListener('input',sync));
+['showVel','showSym','showBall'].forEach(id=>$(id).addEventListener('change',req));
+$('showB').addEventListener('change',()=>{
+  $('bRow').style.display=hasB()?'flex':'none';
+  if(hasB()) mirrorB(); else S.act=0;
+  req();
+});
+$('mirrorB').onclick=mirrorB;
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{$('g').value=b.dataset.g;sync();});
+$('tIn').addEventListener('input',()=>{ const t=parseFloat($('tIn').value); if(!isNaN(t)){ S.pts[S.act]=clampT(t); req(); } });
+
+function setDir(up){
+  if(up===S.up) return;
+  S.up=up; $('y0').value=-S.y0; $('v0').value=-S.v0;
+  $('dirUp').classList.toggle('on',up); $('dirDown').classList.toggle('on',!up); sync();
+}
+$('dirUp').onclick=()=>setDir(true); $('dirDown').onclick=()=>setDir(false);
+
+// dragging with snapping to the vertex and to the mirror of the other point
+let dragging=false, grabDx=0;
+function localX(e){ return e.clientX-cv.getBoundingClientRect().left; }
+function localY(e){ return e.clientY-cv.getBoundingClientRect().top; }
+function snapT(t){
+  const pxPerS=(W-view.L-view.R)/S.tmax, tol=9/pxPerS, t0=tv();
+  const cands=[];
+  if(t0>0 && t0<=S.tmax) cands.push(t0);
+  if(hasB() && t0>0){ const m=2*t0-S.pts[1-S.act]; if(m>=0&&m<=S.tmax) cands.push(m); }
+  for(const c of cands) if(Math.abs(t-c)<tol){ S.snap=c; return c; }
+  S.snap=null; return Math.round(t*100)/100;
+}
+cv.addEventListener('pointerdown',e=>{
+  if(!view) return; stop();
+  const x=localX(e), yy=localY(e); if(x<view.L-12) return;
+  if(hasB()){ // grab the nearest point
+    const d=S.pts.map(t=>Math.hypot(view.X(t)-x,view.Y(y(t))-yy));
+    S.act = d[1]<d[0]?1:0;
+  }
+  const px=view.X(S.pts[S.act]);
+  grabDx = Math.abs(px-x)<14 ? px-x : 0;   // grabbing the dot itself: no jump
+  dragging=true; cv.setPointerCapture(e.pointerId);
+  S.pts[S.act]=snapT(clampT(view.invX(x+grabDx))); req();
+});
+cv.addEventListener('pointermove',e=>{
+  if(!dragging) return;
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  const last = evs.length ? evs[evs.length-1] : e;
+  S.pts[S.act]=snapT(clampT(view.invX(localX(last)+grabDx))); req();
+});
+const end=()=>{ dragging=false; S.snap=null; req(); };
+cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT' && e.target.type!=='checkbox' && e.target.type!=='range') return;
+  if(e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
+  if(e.target.type==='range') return;
+  e.preventDefault(); const d=(e.shiftKey?0.1:0.01)*(e.key==='ArrowRight'?1:-1);
+  S.pts[S.act]=clampT(Math.round((S.pts[S.act]+d)*100)/100); req();
+});
+
+// animation (moves the active point)
+let last=0;
+function loop(ts){
+  if(!S.playing) return;
+  if(last) S.pts[S.act]+= (ts-last)/1000;
+  last=ts;
+  if(S.pts[S.act]>=S.tmax){ S.pts[S.act]=S.tmax; stop(); }
+  draw(); if(S.playing) requestAnimationFrame(loop);
+}
+function stop(){ S.playing=false; last=0; $('play').textContent='▶ הפעל'; }
+$('play').onclick=()=>{
+  if(S.playing){ stop(); return; }
+  if(S.pts[S.act]>=S.tmax-1e-6) S.pts[S.act]=0;
+  S.playing=true; $('play').textContent='⏸ עצור'; requestAnimationFrame(loop);
+};
+$('reset').onclick=()=>{ stop(); S.pts[S.act]=0; req(); };
+
+new ResizeObserver(resize).observe(cv);
+sync(); resize();
+}
+</script>
+</body>
+</html>

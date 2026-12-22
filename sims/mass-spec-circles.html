@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ספקטרוגרף מסות: מעגלים ברדיוסים שונים</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--text-primary:#16202e;--text-secondary:#4a5768;--text-muted:#8f9aa8;--surface-2:#ffffff;--border-strong:#9aa6b6;--border-stronger:#6b7888;--radius:8px}
+body{margin:0;padding:20px;background:#fff;color:var(--text-primary);font-family:Assistant,"Arial Hebrew",Arial,sans-serif}
+main{max-width:860px;margin:0 auto}
+h1{font-size:24px;margin:0 0 6px}
+.ctl{padding:6px 14px;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-2);color:var(--text-primary);font:inherit;font-size:14px;cursor:pointer}
+.lg{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-primary)}
+.dot{display:inline-block;border-radius:50%}
+</style>
+</head>
+<body>
+<main>
+<h1>ספקטרוגרף מסות: מעגלים ברדיוסים שונים</h1>
+<div style="padding:0.5rem 0">
+<canvas id="cv" style="width:100%;height:auto;display:block" role="img" aria-label="ארבעה סוגי חלקיקים עם אותו מטען ומהירות נכנסים לשדה מגנטי אחיד ונעים במעגלים שהרדיוס שלהם גדל עם המסה"></canvas>
+<div dir="rtl" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px">
+<button class="ctl" id="play">השהה</button>
+<button class="ctl" id="reset">התחל מחדש</button>
+<label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-secondary)">עוצמת השדה B <input type="range" id="bs" min="0.9" max="1.6" step="0.05" value="1"></label>
+<span id="bv" style="font-size:14px;color:var(--text-primary);min-width:36px">1.00</span>
+<label style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-secondary)"><input type="checkbox" id="full" checked> השלמת המעגל</label>
+</div>
+<div dir="rtl" style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px">
+<span class="lg"><span class="dot" style="width:10px;height:10px;background:#378ADD"></span>m₁ = m</span>
+<span class="lg"><span class="dot" style="width:14px;height:14px;background:#1D9E75"></span>m₂ = 1.5m</span>
+<span class="lg"><span class="dot" style="width:18px;height:18px;background:#7F77DD"></span>m₃ = 2m</span>
+<span class="lg"><span class="dot" style="width:22px;height:22px;background:#D85A30"></span>m₄ = 2.5m</span>
+<span class="lg" dir="ltr" style="color:var(--text-secondary)">r = mv / qB</span>
+</div>
+</div>
+</main>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=680,H=490,dpr=window.devicePixelRatio||1;
+cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const types=[{m:1,c:'#378ADD',s:5,l:'r₁'},{m:1.5,c:'#1D9E75',s:7,l:'r₂'},{m:2,c:'#7F77DD',s:9,l:'r₃'},{m:2.5,c:'#D85A30',s:11,l:'r₄'}];
+const XB=240,YE=430,V=150,K=50;
+let B=1,parts=[],maxA=[0,0,0,0],done=[false,false,false,false],run=true,spawnT=0,last=null;
+const R=t=>K*types[t].m/B;
+function reset(){parts=[];maxA=[0,0,0,0];done=[false,false,false,false];spawnT=0;}
+document.getElementById('play').onclick=e=>{run=!run;e.target.textContent=run?'השהה':'הפעל';};
+document.getElementById('reset').onclick=reset;
+document.getElementById('bs').oninput=e=>{B=parseFloat(e.target.value);document.getElementById('bv').textContent=B.toFixed(2);reset();};
+const fullCb=document.getElementById('full');
+function drawBg(){
+const mut=css('--text-muted')||'#999',sec=css('--text-secondary')||'#777',pri=css('--text-primary')||'#222',bd=css('--border-strong')||'#bbb';
+ctx.clearRect(0,0,W,H);
+ctx.setLineDash([5,4]);ctx.strokeStyle=bd;ctx.lineWidth=0.8;ctx.strokeRect(XB,20,420,H-30);ctx.setLineDash([]);
+ctx.strokeStyle=mut;ctx.lineWidth=1;
+for(let x=XB+25;x<W-20;x+=40)for(let y=45;y<H-15;y+=40){ctx.beginPath();ctx.moveTo(x-3.5,y-3.5);ctx.lineTo(x+3.5,y+3.5);ctx.moveTo(x+3.5,y-3.5);ctx.lineTo(x-3.5,y+3.5);ctx.stroke();}
+ctx.fillStyle=pri;ctx.font='600 14px Assistant, sans-serif';ctx.direction='rtl';ctx.textAlign='right';
+ctx.fillText('שדה מגנטי אחיד B (לתוך הדף)',W-30,42);
+ctx.textAlign='center';ctx.fillText('בורר מהירויות',120,385);
+ctx.fillStyle='#E24B4A';ctx.fillRect(30,396,180,7);
+ctx.fillStyle='#378ADD';ctx.fillRect(30,457,180,7);
+ctx.strokeStyle=sec;ctx.fillStyle=sec;
+for(let x=50;x<=190;x+=35)for(const y of [418,442]){ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x,y,1.3,0,7);ctx.fill();}
+ctx.fillStyle=css('--border-stronger')||'#888';ctx.fillRect(XB-6,40,6,YE-60);
+ctx.fillStyle=sec;ctx.font='12px Assistant, sans-serif';ctx.textAlign='right';ctx.fillText('גלאי',XB-10,52);
+}
+function drawTrails(){
+for(let t=0;t<4;t++){
+const r=R(t),cy=YE-r,c=types[t].c;
+if(maxA[t]>0){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(XB,cy,r,Math.PI/2,Math.PI/2-Math.min(maxA[t],Math.PI),true);ctx.stroke();}
+if(done[t]){
+if(fullCb.checked){ctx.setLineDash([4,5]);ctx.lineWidth=1;ctx.globalAlpha=0.55;ctx.beginPath();ctx.arc(XB,cy,r,Math.PI/2,3*Math.PI/2,false);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+ctx.strokeStyle=c;ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(XB,cy);ctx.lineTo(XB+r,cy);ctx.stroke();
+ctx.fillStyle=c;ctx.beginPath();ctx.arc(XB,cy,2,0,7);ctx.fill();
+ctx.font='600 13px Assistant, sans-serif';ctx.direction='ltr';ctx.textAlign='center';ctx.fillText(types[t].l,XB+r/2,cy-5);
+ctx.fillRect(XB-14,YE-2*r-1.5,14,3);
+}}}
+function drawP(p){
+const t=types[p.t];ctx.globalAlpha=p.a;ctx.fillStyle=t.c;ctx.beginPath();ctx.arc(p.x,p.y,t.s,0,7);ctx.fill();
+ctx.strokeStyle='#fff';ctx.lineWidth=t.s>6?1.6:1.2;const a=t.s*0.5;ctx.beginPath();ctx.moveTo(p.x-a,p.y);ctx.lineTo(p.x+a,p.y);ctx.moveTo(p.x,p.y-a);ctx.lineTo(p.x,p.y+a);ctx.stroke();ctx.globalAlpha=1;}
+function step(dt){
+spawnT-=dt;
+if(spawnT<=0){parts.push({t:Math.floor(Math.random()*4),x:10,y:YE,ph:0,ang:0,a:1});spawnT=0.32+Math.random()*0.2;}
+for(const p of parts){
+if(p.ph===0){p.x+=V*dt;if(p.x>=XB){p.ph=1;p.r=R(p.t);p.ang=0;}}
+if(p.ph===1){p.ang+=V/p.r*dt;if(p.ang>=Math.PI){p.ang=Math.PI;p.ph=2;done[p.t]=true;}
+maxA[p.t]=Math.max(maxA[p.t],p.ang);p.x=XB+p.r*Math.sin(p.ang);p.y=YE-p.r+p.r*Math.cos(p.ang);}
+if(p.ph===2){p.a-=dt*1.8;}
+}
+parts=parts.filter(p=>p.a>0);
+}
+function loop(ts){
+if(last===null)last=ts;const dt=Math.min((ts-last)/1000,0.05);last=ts;
+if(run)step(dt);
+drawBg();drawTrails();for(const p of parts)drawP(p);
+requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

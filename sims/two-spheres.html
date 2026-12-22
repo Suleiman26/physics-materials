@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שני מוליכים כדוריים מחוברים בתיל</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--text-primary:#16202e;--text-secondary:#4a5768;--text-muted:#6b7888;--surface-1:#f2f4f8;--surface-2:#ffffff;--border-strong:#9aa6b6;--radius:10px}
+body{margin:0;padding:20px;background:#fff;color:var(--text-primary);font-family:Assistant,"Arial Hebrew",Arial,sans-serif}
+main{max-width:760px;margin:0 auto}
+h1{font-size:24px;margin:0 0 10px}
+svg text{font-family:inherit;fill:var(--text-primary)}
+.th{font-size:14px;font-weight:600}.ts{font-size:12px;fill:var(--text-secondary)}
+.row{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text-secondary)}
+.row input{flex:1;direction:ltr}
+.row b{min-width:34px;text-align:left;direction:ltr;font-weight:600;color:var(--text-primary)}
+.card{background:var(--surface-1);border-radius:var(--radius);padding:10px 14px;font-size:14px;line-height:1.7}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid #1f4fd1;background:#1f4fd1;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>שני מוליכים כדוריים מחוברים בתיל</h1>
+<div dir="rtl">
+<svg id="sv" width="100%" viewBox="0 0 680 350" role="img" style="direction:ltr">
+<title>שני כדורים מוליכים המחוברים בתיל</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<circle id="s1" cx="120" cy="185" r="40" stroke-width="1"/>
+<circle id="s2" cx="540" cy="185" r="90" stroke-width="1"/>
+<g id="p1"></g><g id="p2"></g>
+<line id="w1" y1="185" y2="185" stroke="var(--text-primary)" stroke-width="1.2"/>
+<line id="w2" y1="185" y2="185" stroke="var(--text-primary)" stroke-width="1.2"/>
+<line id="blade" x1="300" y1="185" x2="340" y2="185" stroke="var(--text-primary)" stroke-width="3" stroke-linecap="round"/>
+<circle cx="300" cy="185" r="3.5" fill="var(--text-primary)"/>
+<circle cx="340" cy="185" r="3.5" fill="var(--text-primary)"/>
+<g id="dots"></g>
+<text class="ts" id="swl" x="320" y="140" text-anchor="middle">מפסק פתוח</text>
+<line id="e1" stroke-width="2" x1="0" y1="0" x2="0" y2="0"/>
+<line id="e2" stroke-width="2" x1="0" y1="0" x2="0" y2="0"/>
+<text class="ts" id="et1" text-anchor="middle">E</text>
+<text class="ts" id="et2" text-anchor="middle">E</text>
+<text class="th" id="n1" x="120" y="322" text-anchor="middle">כדור 1</text>
+<text class="ts" id="vl1" x="120" y="340" text-anchor="middle">V = 0</text>
+<text class="th" id="n2" x="540" y="322" text-anchor="middle">כדור 2</text>
+<text class="ts" id="vl2" x="540" y="340" text-anchor="middle">V = 0</text>
+</svg>
+<div style="font-size:12px;color:var(--text-muted);margin:2px 0 12px">כחול: פוטנציאל חיובי. כתום: פוטנציאל שלילי. החצים: השדה ליד המשטח. נקודות סגולות בתיל: כיוון הזרם.</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 24px;margin-bottom:12px">
+<div class="row"><span style="min-width:54px">V₁</span><input type="range" id="v1" min="-10" max="10" step="0.5" value="8"><b id="v1o">8</b></div>
+<div class="row"><span style="min-width:54px">V₂</span><input type="range" id="v2" min="-10" max="10" step="0.5" value="2"><b id="v2o">2</b></div>
+<div class="row"><span style="min-width:54px">רדיוס R₁</span><input type="range" id="r1" min="25" max="70" step="1" value="40"><b id="r1o">4.0</b></div>
+<div class="row"><span style="min-width:54px">רדיוס R₂</span><input type="range" id="r2" min="40" max="110" step="1" value="90"><b id="r2o">9.0</b></div>
+</div>
+<div style="display:flex;gap:10px;margin-bottom:12px">
+<button id="btn" style="flex:1">סגור מפסק</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:12px">
+<div class="card"><div style="font-weight:600">כדור 1</div><div id="c1" dir="ltr" style="text-align:right"></div></div>
+<div class="card"><div style="font-weight:600">כדור 2</div><div id="c2" dir="ltr" style="text-align:right"></div></div>
+</div>
+<div class="card" id="desc" style="border:0.5px solid var(--border-strong);background:var(--surface-2);font-size:15px"></div>
+</div>
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg',CY=185,CX1=120,CX2=540,XL=300,XR=340;
+const $=id=>document.getElementById(id);
+const f=(x,d=1)=>(Math.abs(x)<0.5*Math.pow(10,-d)?0:x).toFixed(d).replace('-','−');
+let closed=false,eq=false,t=0,last=0,phase=0,state='',Q1,Q2,Q10,Q20,Qt,Q1eq,R1,R2,V10,V20;
+function ru(R){return R/10}
+function reset(){
+ V10=+$('v1').value;V20=+$('v2').value;R1=+$('r1').value;R2=+$('r2').value;
+ $('v1o').textContent=f(V10);$('v2o').textContent=f(V20);$('r1o').textContent=f(R1/10);$('r2o').textContent=f(R2/10);
+ Q10=Q1=ru(R1)*V10;Q20=Q2=ru(R2)*V20;Qt=Q10+Q20;Q1eq=Qt*R1/(R1+R2);
+ closed=false;eq=false;t=0;$('btn').textContent='סגור מפסק';setDesc('open');render();
+}
+function toggle(){
+ if(closed){reset();return}
+ closed=true;t=0;$('btn').textContent='פתח מפסק ואפס';
+ if(Math.abs(V10-V20)<1e-9){eq=true;setDesc('eq0')}else setDesc('flow');
+}
+function setDesc(s){
+ state=s;let h='';
+ const d=$('desc');
+ if(s==='open'){
+  h=Math.abs(V10-V20)<1e-9?`המפסק פתוח, אבל הפוטנציאלים שווים (V₁ = V₂ = ${f(V10)}). גם אחרי סגירת המפסק לא יקרה דבר, כי אין הפרש פוטנציאלים שידחוף מטען. שנו את אחד הפוטנציאלים כדי לראות את התופעה.`
+  :`המפסק פתוח, ולכן הכדורים מבודדים זה מזה ומחזיקים בפוטנציאלים שונים: V₁ = ${f(V10)} ו-V₂ = ${f(V20)}. לחצו על "סגור מפסק".`;
+ }else if(s==='flow'){
+  const hi=V10>V20?1:2,lo=3-hi;
+  h=`המפסק נסגר. התיל מוליך, ולכן ההפרש ΔV = ${f(Math.abs(V10-V20))} בין הכדורים יוצר בו שדה חשמלי, ומטען זורם מכדור ${hi} (פוטנציאל גבוה) אל כדור ${lo}. הפוטנציאל של כדור ${hi} יורד, זה של כדור ${lo} עולה, וההפרש מצטמצם בהדרגה.`;
+ }else if(s==='eq0'){
+  h=`המפסק נסגר, אבל הפוטנציאלים כבר היו שווים, ולכן לא זורם מטען. המערכת נשארת כפי שהייתה.`;
+ }else{
+  const V=Qt/(ru(R1)+ru(R2));
+  const same=R1===R2;
+  h=`הושג שיווי משקל: V₁ = V₂ = ${f(V,2)}. ההפרש התאפס, השדה בתיל נעלם והזרימה פסקה. המטען הכולל נשמר (Q₁ + Q₂ = ${f(Qt)}) והתחלק לפי Q₁/Q₂ = R₁/R₂ = ${f(R1/R2,2)}, כך שהכדור הגדול נושא יותר מטען. `;
+  h+=same?`הרדיוסים שווים, ולכן גם צפיפויות המטען שוות.`:`צפיפות המטען σ = Q/4πR² מקיימת σ₁/σ₂ = R₂/R₁ = ${f(R2/R1,2)}: היא גדולה יותר על הכדור הקטן, ולכן שם גם השדה ליד המשטח (E = σ/ε₀) חזק יותר.`;
+  if(Math.abs(V)<0.005)h=`הושג שיווי משקל: שני הכדורים נשארו נטולי מטען כולל (V₁ = V₂ = 0), והמטענים שהיו עליהם התקזזו.`;
+ }
+ d.textContent=h;
+}
+function ring(g,cx,R,V){
+ const n=Math.min(44,Math.round(0.8*Math.sqrt(R*Math.abs(V))));
+ const col=V>=0?'#378ADD':'#D85A30',ch=V>=0?'+':'−';
+ let s='';
+ for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;
+  s+=`<text x="${(cx+(R-10)*Math.cos(a)).toFixed(1)}" y="${(CY+(R-10)*Math.sin(a)).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="14" style="fill:${col}">${ch}</text>`;}
+ g.innerHTML=s;
+}
+function field(i,cx,R,V){
+ const L=Math.min(55,250*Math.abs(V)/R),ln=$('e'+i),tx=$('et'+i);
+ const col=V>=0?'#378ADD':'#D85A30';
+ if(L<4){ln.setAttribute('stroke-opacity',0);tx.setAttribute('fill-opacity',0);return}
+ const y0=CY-R,y1=CY-R-L;
+ ln.setAttribute('x1',cx);ln.setAttribute('x2',cx);
+ ln.setAttribute('y1',V>=0?y0:y1);ln.setAttribute('y2',V>=0?y1:y0);
+ ln.setAttribute('stroke',col);ln.setAttribute('stroke-opacity',1);ln.setAttribute('marker-end','url(#arrow)');
+ tx.setAttribute('x',cx+14);tx.setAttribute('y',(y0+y1)/2+4);tx.setAttribute('fill-opacity',1);
+}
+function render(){
+ const V1=Q1/ru(R1),V2=Q2/ru(R2);
+ [[1,CX1,R1,V1,Q1],[2,CX2,R2,V2,Q2]].forEach(([i,cx,R,V,Q])=>{
+  const c=$('s'+i),col=V>=0?'#378ADD':'#D85A30';
+  c.setAttribute('r',R);c.setAttribute('fill',col);c.setAttribute('stroke',col);
+  c.setAttribute('fill-opacity',(0.06+0.34*Math.min(1,Math.abs(V)/10)).toFixed(3));
+  ring($('p'+i),cx,R,V);field(i,cx,R,V);
+  $('vl'+i).textContent='V = '+f(V,2);
+  $('c'+i).innerHTML=`V = ${f(V,2)}<br>Q = ${f(Q,2)}<br>σ = ${f(V/ru(i===1?R1:R2),2)}`;
+ });
+ const e1=CX1+R1,e2=CX2-R2;
+ $('w1').setAttribute('x1',e1);$('w1').setAttribute('x2',XL);
+ $('w2').setAttribute('x1',XR);$('w2').setAttribute('x2',e2);
+ $('blade').setAttribute('x2',closed?XR:334);$('blade').setAttribute('y2',closed?CY:CY-26);
+ $('swl').textContent=closed?'מפסק סגור':'מפסק פתוח';
+ let d='';
+ if(closed&&!eq&&Math.abs(V1-V2)>0.02){
+  const dir=V1>V2?1:-1,op=Math.min(1,0.35+Math.abs(V1-V2)/4);
+  for(let i=0;i<7;i++){let u=(i/7+dir*phase*0.5)%1;if(u<0)u+=1;
+   d+=`<circle cx="${(e1+u*(e2-e1)).toFixed(1)}" cy="${CY}" r="3.5" fill="#7F77DD" fill-opacity="${op}"/>`;}
+ }
+ $('dots').innerHTML=d;
+}
+function tick(ts){
+ if(!last)last=ts;const dt=Math.min(0.05,(ts-last)/1000);last=ts;phase+=dt;
+ if(closed&&!eq){
+  t+=dt;const k=Math.exp(-t/0.9);
+  Q1=Q1eq+(Q10-Q1eq)*k;Q2=Qt-Q1;
+  if(k<0.004){Q1=Q1eq;Q2=Qt-Q1eq;eq=true;setDesc('eq')}
+ }
+ render();requestAnimationFrame(tick);
+}
+['v1','v2','r1','r2'].forEach(id=>$(id).addEventListener('input',reset));
+$('btn').addEventListener('click',toggle);
+reset();requestAnimationFrame(tick);
+</script>
+</body>
+</html>

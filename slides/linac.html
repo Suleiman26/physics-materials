@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>איך עובד מאיץ קווי (LINAC)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+html,body{margin:0}h1,h2,h3,p{margin:0}h1{font-size:96px;font-weight:600}h2{font-size:64px;font-weight:600}h3{font-size:44px;font-weight:600}p{font-size:32px}
+
+:root {
+  --navy: #0F2338;
+  --blue: #17324F;
+  --paper: #EFF3F6;
+  --ink: #1B2430;
+  --ink-soft: #4A5568;
+  --amber: #D98A2B;
+  --amber-ink: #8E520C;
+  --amber-soft: #F0C48A;
+  --cyan: #6FD3E8;
+  --mist: #BFD3E2;
+  --snow: #EAF2F7;
+}
+body {
+  font-family: 'Heebo', Arial, sans-serif;
+  color: var(--ink);
+  direction: rtl;
+}
+section {
+  padding: 128px;
+  background: var(--paper);
+  direction: rtl;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+section.dark { background: var(--navy); color: var(--snow); }
+section.accent { background: var(--amber); color: #14202E; justify-content: center; }
+
+.eyebrow { font-size: 26px; font-weight: 600; letter-spacing: 2px; color: var(--amber-ink); }
+.dark .eyebrow { color: var(--amber-soft); }
+.accent .eyebrow { color: #14202E; }
+
+h1 { font-family: 'Frank Ruhl Libre', Georgia, serif; font-size: 140px; font-weight: 800; line-height: 1.05; color: var(--snow); }
+h2 { font-family: 'Frank Ruhl Libre', Georgia, serif; font-size: 72px; font-weight: 700; line-height: 1.1; color: var(--blue); }
+.dark h2 { color: var(--snow); }
+.accent h2 { color: #14202E; font-size: 72px; line-height: 1.3; width: 1500px; }
+h3 { font-size: 36px; font-weight: 700; line-height: 1.25; color: var(--blue); }
+.dark h3 { color: var(--snow); }
+
+.body { font-size: 30px; line-height: 1.5; color: var(--ink-soft); }
+.dark .body { color: var(--mist); }
+.lead { font-size: 36px; line-height: 1.45; color: var(--mist); width: 1200px; }
+.big { font-family: 'Frank Ruhl Libre', Georgia, serif; font-size: 120px; font-weight: 700; line-height: 1; color: var(--cyan); direction: ltr; text-align: right; }
+
+.formula { font-family: 'Frank Ruhl Libre', Georgia, serif; font-size: 56px; font-weight: 500; line-height: 1.2; color: var(--blue); direction: ltr; text-align: right; }
+.dark .formula { color: var(--amber-soft); }
+.statement { font-size: 34px; line-height: 1.45; font-weight: 500; color: var(--blue); }
+
+.row { display: flex; flex-direction: row; gap: 72px; align-items: center; }
+.col { display: flex; flex-direction: column; gap: 28px; flex: 1; }
+.cards { display: flex; flex-direction: row; gap: 32px; }
+.card { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 32px; background: #FBFCFD; border-radius: 16px; border: 2px solid #D5DEE6; }
+.num { font-size: 26px; font-weight: 700; color: var(--amber-ink); }
+
+.fig { position: relative; background: var(--blue); border-radius: 16px; overflow: hidden; }
+.dark .fig { background: #17324F; }
+.lbl { font-size: 26px; font-weight: 500; color: var(--mist); text-align: center; }
+.lbl-ltr { direction: ltr; }
+.lbl-cy { color: var(--cyan); }
+.lbl-am { color: var(--amber-soft); }
+
+.verdict { font-size: 30px; font-weight: 700; }
+.good { color: #1F6B3A; }
+.bad { color: #A3361C; }
+
+table { font-size: 28px; color: var(--snow); width: 1664px; }
+.hdr { background: #23466B; }
+
+.rise { animation: rise 650ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+
+html{background:#111}body{background:#111!important;overflow:hidden;height:100vh}
+#deck{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;direction:ltr}
+.slot{position:absolute;inset:0;display:none}.slot.on{display:block}
+.slot>section{position:relative;width:1920px;height:1080px;overflow:hidden;box-sizing:border-box;direction:rtl}
+.slot iframe{border:0;background:transparent}
+[data-step]{opacity:0;transition:opacity .4s}[data-step].visible{opacity:1}
+#bar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(20,24,34,.82);color:#fff;border-radius:999px;padding:5px 8px;font:15px Heebo,Arial,sans-serif;opacity:.25;transition:opacity .2s;z-index:9}#bar:hover,#bar:focus-within{opacity:1}
+#bar button,#bar a{all:unset;cursor:pointer;padding:4px 12px;border-radius:999px}#bar button:hover,#bar a:hover,#bar :focus-visible{background:#3a4460}
+@media print{@page{size:1920px 1080px;margin:0}html,body{overflow:visible;height:auto}#bar{display:none}#deck{position:static;transform:none!important;height:auto}.slot{position:static;display:block;break-after:page;width:1920px;height:1080px}.fragment,[data-step]{opacity:1!important;transform:none!important}}
+</style></head><body><main id="deck"><div class="slot"><section id="cover" class="dark" data-transition="fade">
+<svg aria-label="צינורות מאיץ שהולכים ומתארכים לאורך קו הקרן" width="1664" height="160" viewBox="0 0 1664 160" style="position:absolute; left:128px; top:790px; width:1664px; height:160px;">
+<line x1="0" y1="80" x2="1664" y2="80" stroke="#6FD3E8" stroke-width="3" stroke-dasharray="8 10" opacity="0.7"/>
+<rect x="40" y="50" width="120" height="60" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<rect x="210" y="50" width="180" height="60" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<rect x="440" y="50" width="260" height="60" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<rect x="750" y="50" width="350" height="60" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<rect x="1150" y="50" width="440" height="60" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<circle cx="185" cy="80" r="11" fill="#F0C48A"/>
+<circle cx="415" cy="80" r="11" fill="#F0C48A"/>
+<circle cx="725" cy="80" r="11" fill="#F0C48A"/>
+<circle cx="1125" cy="80" r="11" fill="#F0C48A"/>
+</svg>
+<p class="eyebrow rise" style="--i:0">פיזיקה של מאיצים</p>
+<h1 class="rise" style="--i:1">מאיץ חלקיקים קווי</h1>
+<p class="big rise" style="--i:2">LINAC</p>
+<p class="lead rise" style="--i:3">איך הופכים הפרש פוטנציאלים פשוט לשרשרת של ״בעיטות״ מסונכרנות, שמאיצות חלקיק שוב ושוב.</p>
+</section>
+</div>
+<div class="slot"><section id="principle">
+<p class="eyebrow">01 · העיקרון</p>
+<h2>שדה חשמלי דוחף מטען</h2>
+<div class="row">
+<div class="col">
+<p class="formula rise" style="--i:0">F = qE</p>
+<p class="body rise" style="--i:1">שני לוחות עם הפרש פוטנציאלים <b>V</b> יוצרים ביניהם שדה חשמלי <b>E</b>. חלקיק טעון שנמצא ביניהם מרגיש כוח בכיוון השדה, ומואץ.</p>
+<p class="formula rise" style="--i:2">ΔE = qV</p>
+<p class="body rise" style="--i:3">האנרגיה הקינטית שהחלקיק מרוויח במעבר בין הלוחות תלויה רק במטען ובמתח.</p>
+</div>
+<div class="fig rise" style="--i:1; width:760px; height:500px;">
+<svg aria-label="שני לוחות טעונים, קווי שדה ביניהם וחלקיק שמואץ בכיוון השדה" width="760" height="500" viewBox="0 0 760 500" style="position:absolute; left:0px; top:0px; width:760px; height:500px;">
+<defs>
+<marker id="pc" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#6FD3E8"/></marker>
+<marker id="pa" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#F0C48A"/></marker>
+</defs>
+<rect x="130" y="80" width="24" height="360" rx="4" fill="#DCE6F0"/>
+<rect x="606" y="80" width="24" height="360" rx="4" fill="#DCE6F0"/>
+<path d="M128 46 H156 M142 32 V60" stroke="#F0C48A" stroke-width="5" stroke-linecap="round"/>
+<path d="M604 46 H632" stroke="#6FD3E8" stroke-width="5" stroke-linecap="round"/>
+<line x1="175" y1="140" x2="575" y2="140" stroke="#6FD3E8" stroke-width="3" marker-end="url(#pc)"/>
+<line x1="175" y1="220" x2="575" y2="220" stroke="#6FD3E8" stroke-width="3" marker-end="url(#pc)"/>
+<line x1="175" y1="380" x2="575" y2="380" stroke="#6FD3E8" stroke-width="3" marker-end="url(#pc)"/>
+<circle cx="210" cy="300" r="15" fill="#F0C48A"/>
+<line x1="235" y1="300" x2="570" y2="300" stroke="#F0C48A" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#pa)"/>
+</svg>
+<p class="lbl lbl-cy lbl-ltr" style="position:absolute; left:340px; top:150px; width:80px;">E</p>
+<p class="lbl lbl-am lbl-ltr" style="position:absolute; left:170px; top:325px; width:80px;">+q</p>
+<p class="lbl lbl-ltr" style="position:absolute; left:330px; top:450px; width:100px;">V</p>
+</div>
+</div>
+</section>
+</div>
+<div class="slot"><section id="problem">
+<p class="eyebrow">02 · הבעיה</p>
+<h2>שדה קבוע עובד רק בכיוון אחד</h2>
+<div class="cards">
+<div class="card rise" style="--i:0">
+<div class="fig" style="width:100%; height:220px;">
+<svg aria-label="חלקיק נע בכיוון השדה" width="740" height="220" viewBox="0 0 740 220" style="position:absolute; left:0px; top:0px; width:740px; height:220px;">
+<defs><marker id="ra" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#F0C48A"/></marker><marker id="rc" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#6FD3E8"/></marker></defs>
+<rect x="190" y="40" width="18" height="150" rx="3" fill="#DCE6F0"/>
+<rect x="530" y="40" width="18" height="150" rx="3" fill="#DCE6F0"/>
+<path d="M186 22 H212 M199 9 V35" stroke="#F0C48A" stroke-width="4" stroke-linecap="round"/>
+<path d="M526 22 H552" stroke="#6FD3E8" stroke-width="4" stroke-linecap="round"/>
+<line x1="225" y1="90" x2="510" y2="90" stroke="#6FD3E8" stroke-width="3" marker-end="url(#rc)"/>
+<circle cx="140" cy="150" r="13" fill="#F0C48A"/>
+<line x1="160" y1="150" x2="620" y2="150" stroke="#F0C48A" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#ra)"/>
+</svg>
+</div>
+<h3>החלקיק נע עם השדה</h3>
+<p class="verdict good">מואץ: מרוויח אנרגיה</p>
+</div>
+<div class="card rise" style="--i:1">
+<div class="fig" style="width:100%; height:220px;">
+<svg aria-label="חלקיק נע נגד כיוון השדה" width="740" height="220" viewBox="0 0 740 220" style="position:absolute; left:0px; top:0px; width:740px; height:220px;">
+<defs><marker id="sa" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#F0C48A"/></marker><marker id="sc" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#6FD3E8"/></marker></defs>
+<rect x="190" y="40" width="18" height="150" rx="3" fill="#DCE6F0"/>
+<rect x="530" y="40" width="18" height="150" rx="3" fill="#DCE6F0"/>
+<path d="M186 22 H212 M199 9 V35" stroke="#F0C48A" stroke-width="4" stroke-linecap="round"/>
+<path d="M526 22 H552" stroke="#6FD3E8" stroke-width="4" stroke-linecap="round"/>
+<line x1="225" y1="90" x2="510" y2="90" stroke="#6FD3E8" stroke-width="3" marker-end="url(#sc)"/>
+<circle cx="600" cy="150" r="13" fill="#F0C48A"/>
+<line x1="580" y1="150" x2="120" y2="150" stroke="#F0C48A" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#sa)"/>
+</svg>
+</div>
+<h3>החלקיק נע נגד השדה</h3>
+<p class="verdict bad">מואט: מפסיד אנרגיה</p>
+</div>
+</div>
+<p class="statement rise" style="--i:2">כדי להגיע לאנרגיה גבוהה צריך לעבור הרבה פערים, ובכל אחד מהם החלקיק צריך לפגוש <b>תמיד</b> שדה שמאיץ אותו. מתח קבוע לא מאפשר את זה.</p>
+</section>
+</div>
+<div class="slot"><section id="rf" class="dark">
+<p class="eyebrow">03 · הפתרון</p>
+<h2>מתח שמתנודד בזמן: RF</h2>
+<div class="row">
+<div class="col">
+<p class="formula rise" style="--i:0">V(t) = V₀ cos(ωt)</p>
+<p class="body rise" style="--i:1">במקום מתח קבוע מחברים מתח בתדר רדיו. השדה בין האלקטרודות מתהפך כל חצי מחזור.</p>
+<p class="body rise" style="--i:2">אם החלקיק מגיע לכל פער <b>בדיוק בזמן הנכון</b>, הוא פוגש שם שדה מאיץ.</p>
+<p class="body rise" style="--i:3">נשארת שאלה אחת: איפה ״מחביאים״ את החלקיק בחצי המחזור שבו השדה הפוך?</p>
+</div>
+<div class="fig rise" style="--i:1; width:860px; height:460px;">
+<svg aria-label="גרף מתח קוסינוסי לאורך זמן, עם נקודות בשיאים שבהם החלקיק עובר בפער" width="860" height="460" viewBox="0 0 860 460" style="position:absolute; left:0px; top:0px; width:860px; height:460px;">
+<line x1="40" y1="200" x2="840" y2="200" stroke="#5B7A99" stroke-width="2"/>
+<line x1="60" y1="30" x2="60" y2="370" stroke="#5B7A99" stroke-width="2"/>
+<path d="M60 60.0 L65 60.5 L70 62.1 L75 64.8 L80 68.4 L85 73.1 L90 78.8 L95 85.3 L100 92.8 L105 101.0 L110 110.0 L115 119.7 L120 130.0 L125 140.8 L130 152.1 L135 163.8 L140 175.7 L145 187.8 L150 200.0 L155 212.2 L160 224.3 L165 236.2 L170 247.9 L175 259.2 L180 270.0 L185 280.3 L190 290.0 L195 299.0 L200 307.2 L205 314.7 L210 321.2 L215 326.9 L220 331.6 L225 335.2 L230 337.9 L235 339.5 L240 340.0 L245 339.5 L250 337.9 L255 335.2 L260 331.6 L265 326.9 L270 321.2 L275 314.7 L280 307.2 L285 299.0 L290 290.0 L295 280.3 L300 270.0 L305 259.2 L310 247.9 L315 236.2 L320 224.3 L325 212.2 L330 200.0 L335 187.8 L340 175.7 L345 163.8 L350 152.1 L355 140.8 L360 130.0 L365 119.7 L370 110.0 L375 101.0 L380 92.8 L385 85.3 L390 78.8 L395 73.1 L400 68.4 L405 64.8 L410 62.1 L415 60.5 L420 60.0 L425 60.5 L430 62.1 L435 64.8 L440 68.4 L445 73.1 L450 78.8 L455 85.3 L460 92.8 L465 101.0 L470 110.0 L475 119.7 L480 130.0 L485 140.8 L490 152.1 L495 163.8 L500 175.7 L505 187.8 L510 200.0 L515 212.2 L520 224.3 L525 236.2 L530 247.9 L535 259.2 L540 270.0 L545 280.3 L550 290.0 L555 299.0 L560 307.2 L565 314.7 L570 321.2 L575 326.9 L580 331.6 L585 335.2 L590 337.9 L595 339.5 L600 340.0 L605 339.5 L610 337.9 L615 335.2 L620 331.6 L625 326.9 L630 321.2 L635 314.7 L640 307.2 L645 299.0 L650 290.0 L655 280.3 L660 270.0 L665 259.2 L670 247.9 L675 236.2 L680 224.3 L685 212.2 L690 200.0 L695 187.8 L700 175.7 L705 163.8 L710 152.1 L715 140.8 L720 130.0 L725 119.7 L730 110.0 L735 101.0 L740 92.8 L745 85.3 L750 78.8 L755 73.1 L760 68.4 L765 64.8 L770 62.1 L775 60.5 L780 60.0 L785 60.5 L790 62.1 L795 64.8 L800 68.4 L805 73.1 L810 78.8 L815 85.3 L820 92.8" fill="none" stroke="#D98A2B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="60" cy="60" r="12" fill="#6FD3E8"/>
+<circle cx="420" cy="60" r="12" fill="#6FD3E8"/>
+<circle cx="780" cy="60" r="12" fill="#6FD3E8"/>
+<line x1="60" y1="395" x2="420" y2="395" stroke="#8FB0CC" stroke-width="2"/>
+<line x1="60" y1="385" x2="60" y2="405" stroke="#8FB0CC" stroke-width="2"/>
+<line x1="420" y1="385" x2="420" y2="405" stroke="#8FB0CC" stroke-width="2"/>
+</svg>
+<p class="lbl lbl-ltr" style="position:absolute; left:810px; top:206px; width:40px;">t</p>
+<p class="lbl lbl-ltr lbl-am" style="position:absolute; left:70px; top:20px; width:60px;">V</p>
+<p class="lbl lbl-ltr" style="position:absolute; left:190px; top:405px; width:100px;">T</p>
+<p class="lbl lbl-cy" style="position:absolute; left:330px; top:88px; width:180px;">החלקיק בפער</p>
+</div>
+</div>
+</section>
+</div>
+<div class="slot"><section id="drift">
+<p class="eyebrow">04 · Drift Tube Linac</p>
+<h2>צינורות סחיפה: מסתתרים כשהשדה הפוך</h2>
+<div class="fig rise" style="--i:0; width:1664px; height:300px;">
+<svg aria-label="מקור חלקיקים, ארבעה צינורות סחיפה מתארכים המחוברים לסירוגין למקור RF, ופערים מאיצים ביניהם" width="1664" height="300" viewBox="0 0 1664 300" style="position:absolute; left:0px; top:0px; width:1664px; height:300px;">
+<defs><marker id="da" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#F0C48A"/></marker></defs>
+<line x1="250" y1="40" x2="1560" y2="40" stroke="#8FB0CC" stroke-width="2"/>
+<line x1="470" y1="262" x2="1560" y2="262" stroke="#8FB0CC" stroke-width="2"/>
+<line x1="1560" y1="40" x2="1560" y2="100" stroke="#8FB0CC" stroke-width="2"/>
+<line x1="1560" y1="200" x2="1560" y2="262" stroke="#8FB0CC" stroke-width="2"/>
+<line x1="250" y1="40" x2="250" y2="115" stroke="#8FB0CC" stroke-width="2"/>
+<line x1="845" y1="40" x2="845" y2="115" stroke="#8FB0CC" stroke-width="2"/>
+<line x1="505" y1="185" x2="505" y2="262" stroke="#8FB0CC" stroke-width="2"/>
+<line x1="1250" y1="185" x2="1250" y2="262" stroke="#8FB0CC" stroke-width="2"/>
+<rect x="30" y="105" width="90" height="90" rx="10" fill="#6FD3E8" opacity="0.85"/>
+<line x1="120" y1="150" x2="1500" y2="150" stroke="#6FD3E8" stroke-width="2" stroke-dasharray="6 8" opacity="0.6"/>
+<rect x="170" y="115" width="160" height="70" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<rect x="390" y="115" width="230" height="70" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<rect x="680" y="115" width="330" height="70" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<rect x="1070" y="115" width="360" height="70" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<line x1="334" y1="150" x2="380" y2="150" stroke="#F0C48A" stroke-width="5" marker-end="url(#da)"/>
+<line x1="624" y1="150" x2="670" y2="150" stroke="#F0C48A" stroke-width="5" marker-end="url(#da)"/>
+<line x1="1014" y1="150" x2="1060" y2="150" stroke="#F0C48A" stroke-width="5" marker-end="url(#da)"/>
+<circle cx="1560" cy="150" r="50" fill="#0F2338" stroke="#D98A2B" stroke-width="3"/>
+<path d="M1530 150 C1540 120, 1550 120, 1560 150 S1580 180, 1590 150" fill="none" stroke="#D98A2B" stroke-width="4"/>
+</svg>
+<p class="lbl" style="position:absolute; left:0px; top:205px; width:150px;">מקור</p>
+<p class="lbl lbl-am" style="position:absolute; left:1460px; top:206px; width:200px;">מקור RF</p>
+<p class="lbl lbl-am" style="position:absolute; left:250px; top:62px; width:220px;">פער מאיץ</p>
+</div>
+<div class="cards">
+<div class="card rise" style="--i:1"><p class="num">1</p><h3>בתוך הצינור אין שדה</h3><p class="body">המתכת מסוככת את החלקיק, והוא ״שט״ במהירות קבועה.</p></div>
+<div class="card rise" style="--i:2"><p class="num">2</p><h3>בינתיים השדה מתהפך</h3><p class="body">החצי ה״רע״ של המחזור עובר בזמן שהחלקיק מוגן.</p></div>
+<div class="card rise" style="--i:3"><p class="num">3</p><h3>בפער: בעיטה נוספת</h3><p class="body">ביציאה הוא פוגש פער שהשדה בו מאיץ, ומקבל עוד אנרגיה.</p></div>
+</div>
+</section>
+</div>
+<div class="slot"><section id="length">
+<p class="eyebrow">05 · סנכרון</p>
+<h2>למה הצינורות מתארכים?</h2>
+<div class="row">
+<div class="col">
+<p class="formula rise" style="--i:0">L = v · T / 2</p>
+<p class="body rise" style="--i:1">החלקיק צריך לבלות בכל צינור <b>בדיוק חצי מחזור RF</b>, כדי לצאת לפער ברגע שהשדה שם מאיץ.</p>
+<p class="body rise" style="--i:2">אחרי כל פער הוא מהיר יותר, ולכן באותו זמן הוא עובר דרך ארוכה יותר: הצינור הבא חייב להיות ארוך יותר.</p>
+<p class="body rise" style="--i:3">קרוב למהירות האור המהירות כמעט לא גדלה, והצינורות מפסיקים להתארך.</p>
+</div>
+<div class="fig rise" style="--i:1; width:820px; height:440px;">
+<svg aria-label="שלושה צינורות באורכים הולכים וגדלים, ומעל כל אחד חץ מהירות ארוך יותר" width="820" height="440" viewBox="0 0 820 440" style="position:absolute; left:0px; top:0px; width:820px; height:440px;">
+<defs><marker id="la" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#F0C48A"/></marker></defs>
+<rect x="40" y="70" width="140" height="56" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<line x1="40" y1="40" x2="110" y2="40" stroke="#F0C48A" stroke-width="4" marker-end="url(#la)"/>
+<rect x="40" y="186" width="250" height="56" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<line x1="40" y1="156" x2="180" y2="156" stroke="#F0C48A" stroke-width="4" marker-end="url(#la)"/>
+<rect x="40" y="302" width="420" height="56" rx="8" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<line x1="40" y1="272" x2="290" y2="272" stroke="#F0C48A" stroke-width="4" marker-end="url(#la)"/>
+<line x1="40" y1="400" x2="780" y2="400" stroke="#5B7A99" stroke-width="2"/>
+</svg>
+<p class="lbl lbl-ltr lbl-am" style="position:absolute; left:560px; top:54px; width:240px;">v₁ → L₁</p>
+<p class="lbl lbl-ltr lbl-am" style="position:absolute; left:560px; top:170px; width:240px;">v₂ → L₂</p>
+<p class="lbl lbl-ltr lbl-am" style="position:absolute; left:560px; top:286px; width:240px;">v₃ → L₃</p>
+</div>
+</div>
+</section>
+</div>
+<div class="slot"><section id="modern" class="dark">
+<p class="eyebrow">06 · היום</p>
+<h2>LINAC מודרני: חללי RF תהודתיים</h2>
+<div class="row">
+<div class="col">
+<p class="body rise" style="--i:0">במקום צינורות פשוטים בונים שרשרת של חללים מתכתיים. בכל חלל נבנה גל אלקטרומגנטי חזק בתדר מכוון, והתהודה מגבירה את השדה.</p>
+<p class="body rise" style="--i:1">המבנה חוזר על עצמו לאורך המאיץ, וכל תא נותן לחלקיק עוד דחיפה.</p>
+</div>
+<div class="fig rise" style="--i:1; width:760px; height:260px;">
+<svg aria-label="שרשרת של חמישה חללי RF סביב צינור קרן, עם שדה מתחלף בכל תא" width="760" height="260" viewBox="0 0 760 260" style="position:absolute; left:0px; top:0px; width:760px; height:260px;">
+<defs><marker id="ma" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#F0C48A"/></marker><marker id="mc" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#6FD3E8"/></marker></defs>
+<line x1="0" y1="130" x2="760" y2="130" stroke="#8FB0CC" stroke-width="10"/>
+<ellipse cx="100" cy="130" rx="64" ry="100" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<ellipse cx="240" cy="130" rx="64" ry="100" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<ellipse cx="380" cy="130" rx="64" ry="100" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<ellipse cx="520" cy="130" rx="64" ry="100" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<ellipse cx="660" cy="130" rx="64" ry="100" fill="#23466B" stroke="#BFE9F2" stroke-width="2"/>
+<line x1="70" y1="130" x2="128" y2="130" stroke="#F0C48A" stroke-width="5" marker-end="url(#ma)"/>
+<line x1="270" y1="130" x2="212" y2="130" stroke="#6FD3E8" stroke-width="5" marker-end="url(#mc)"/>
+<line x1="350" y1="130" x2="408" y2="130" stroke="#F0C48A" stroke-width="5" marker-end="url(#ma)"/>
+<line x1="550" y1="130" x2="492" y2="130" stroke="#6FD3E8" stroke-width="5" marker-end="url(#mc)"/>
+<line x1="630" y1="130" x2="688" y2="130" stroke="#F0C48A" stroke-width="5" marker-end="url(#ma)"/>
+</svg>
+</div>
+</div>
+<table class="rise" style="--i:2">
+<tr class="hdr"><th style="width:22%"></th><th style="width:39%">קבל (שני לוחות)</th><th style="width:39%">LINAC</th></tr>
+<tr><td>מקור</td><td>מתח קבוע</td><td>מתח RF בתדר גבוה</td></tr>
+<tr><td>השדה</td><td>סטטי</td><td>מתנודד ומסונכרן עם החלקיק</td></tr>
+<tr><td>האצה</td><td>פעם אחת</td><td>שוב ושוב, לאורך כל המאיץ</td></tr>
+</table>
+</section>
+</div>
+<div class="slot"><section id="summary" class="accent">
+<p class="eyebrow rise" style="--i:0">במשפט אחד</p>
+<h2 class="rise" style="--i:1">LINAC יוצר שדה חשמלי מתנודד ומסנכרן איתו את החלקיקים, כך שבכל פעם שהם מגיעים לאזור ההאצה הם מקבלים עוד ״בעיטה״ קדימה.</h2>
+</section>
+</div></main>
+<nav id="bar" aria-label="ניווט במצגת"><button id="p" aria-label="הקודם">→</button><span id="n"></span><button id="x" aria-label="הבא">←</button><button id="f">מסך מלא</button><a href="../index.html">חזרה לאתר</a></nav>
+<script>
+const S=[...document.querySelectorAll('.slot')],D=document.getElementById('deck');let i=Math.min(S.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1)),k=0;
+document.querySelectorAll('section').forEach((s,n)=>{s.removeAttribute('hidden');s.style.counterSet='page '+(n+1)});
+const steps=s=>{const e=[...s.querySelectorAll('.fragment,[data-step]')],g=[];const key=x=>x.dataset.fragmentIndex??x.dataset.step;const nums=[...new Set(e.map(key).filter(v=>v!=null))].sort((a,b)=>a-b);nums.forEach(v=>g.push(e.filter(x=>key(x)==v)));e.filter(x=>key(x)==null).forEach(x=>g.push([x]));return g};
+function show(n,end){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j==i));const g=steps(S[i]);k=end?g.length:0;g.forEach((a,j)=>a.forEach(e=>e.classList.toggle('visible',j<k)));document.getElementById('n').textContent=(i+1)+' / '+S.length;history.replaceState(null,'','#'+(i+1))}
+function next(){const g=steps(S[i]);if(k<g.length){g[k].forEach(e=>e.classList.add('visible'));k++}else if(i<S.length-1)show(i+1)}
+function prev(){const g=steps(S[i]);if(k>0){k--;g[k].forEach(e=>e.classList.remove('visible'))}else if(i>0)show(i-1,true)}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);D.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);addEventListener('keydown',e=>{if(e.target.closest?.('#bar')&&(e.key==' '||e.key=='Enter'))return;if(['ArrowLeft','PageDown',' ','Enter','ArrowDown'].includes(e.key)){e.preventDefault();next()}else if(['ArrowRight','PageUp','ArrowUp'].includes(e.key)){e.preventDefault();prev()}else if(e.key=='Home')show(0);else if(e.key=='End')show(S.length-1)});
+D.addEventListener('click',e=>{if(!e.target.closest('a'))next()});p.onclick=prev;x.onclick=next;f.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();fit();show(i);
+</script></body></html>

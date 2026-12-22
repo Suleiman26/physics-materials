@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ארון החומרים בפיזיקה</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root {
+  /* layout: מדף נושאים קבוע בצד ימין; משמאל החומרים עצמם, תמונה גדולה לכל פריט; צבע לכל תחום */
+  --bg: #f2f4f8; --surface: #ffffff; --ink: #16202e; --muted: #5a6879; --line: #d9dfe8;
+  --accent: #1f4fd1; --accent-ink: #ffffff; --paper: #ffffff;
+  --elec: #b86a00; --mech: #0c7f70; --opt: #6d38c4; --gen: #55637a;
+  --font-display: "Secular One", "Assistant", "Arial Hebrew", Arial, sans-serif;
+  --font-body: "Assistant", "Arial Hebrew", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f141b; --surface: #171e28; --ink: #e8edf3; --muted: #94a2b4; --line: #293342;
+    --accent: #86a8ff; --accent-ink: #0f141b; --paper: #ffffff;
+    --elec: #f0a93a; --mech: #3cc5b1; --opt: #b594ff; --gen: #a3b0c2;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f141b; --surface: #171e28; --ink: #e8edf3; --muted: #94a2b4; --line: #293342;
+  --accent: #86a8ff; --accent-ink: #0f141b; --paper: #ffffff;
+  --elec: #f0a93a; --mech: #3cc5b1; --opt: #b594ff; --gen: #a3b0c2;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.5; }
+button, input { font: inherit; color: inherit; }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 56px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; }
+header.top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.15; margin: 0; text-wrap: balance; }
+.top p { margin: 4px 0 0; color: var(--muted); }
+.search { flex: 1 1 260px; max-width: 380px; }
+.search input { width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.search input::placeholder { color: var(--muted); }
+
+nav.shelf { align-self: start; position: sticky; top: 16px; display: flex; flex-direction: column; gap: 4px; }
+nav.shelf button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: start; background: none; border: 0; border-radius: 8px; padding: 7px 10px; cursor: pointer; }
+nav.shelf button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+nav.shelf button[aria-current="true"] { background: var(--ink); color: var(--bg); }
+nav.shelf .subj { font-weight: 700; margin-top: 10px; }
+nav.shelf .subj::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-inline-end: 2px; }
+nav.shelf .subj span:first-of-type { flex: 1; }
+nav.shelf .sub { padding-inline-start: 30px; color: var(--muted); font-size: 16px; }
+nav.shelf .sub[aria-current="true"] { color: var(--bg); }
+nav.shelf .sub.empty { opacity: .55; }
+.n { font-variant-numeric: tabular-nums; font-size: 14px; opacity: .75; }
+
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.kinds button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 14px; cursor: pointer; font-size: 15px; }
+.kinds button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 30px 0 12px; display: flex; align-items: baseline; gap: 10px; }
+h2:first-of-type { margin-top: 0; }
+h2 small { font-family: var(--font-body); font-size: 15px; color: var(--muted); }
+h2::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--c); align-self: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.shot { position: relative; display: block; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: var(--paper); cursor: pointer; text-decoration: none; aspect-ratio: 16 / 10; overflow: hidden; }
+.shot img { width: 100%; height: 100%; object-fit: contain; }
+.shot.cover-fit img { object-fit: cover; object-position: top; }
+.shot.tall { aspect-ratio: 4 / 5; }
+.shot.doc img { object-fit: cover; object-position: top; }
+.shot .go { position: absolute; inset-inline-start: 10px; bottom: 10px; background: var(--ink); color: var(--bg); border-radius: 999px; padding: 3px 12px; font-size: 14px; font-weight: 700; }
+.shot.cover { display: flex; flex-direction: column; justify-content: space-between; padding: 18px; color: #fff; background: var(--c); background-image: linear-gradient(160deg, transparent 40%, rgba(0,0,0,.28)); }
+:root[data-theme="dark"] .shot.cover { color: #0f141b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shot.cover { color: #0f141b; } }
+.shot.cover .k { font-weight: 700; font-size: 15px; opacity: .9; }
+.shot.cover .t { font-family: var(--font-display); font-size: 27px; line-height: 1.2; text-align: start; text-wrap: balance; }
+.shot.cover .go { position: static; align-self: flex-start; }
+.body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+.card h3 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 700; text-wrap: balance; }
+.card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13.5px; }
+.pill { border-radius: 6px; padding: 1px 8px; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); font-weight: 700; }
+.tag { border-radius: 6px; padding: 1px 8px; border: 1px solid var(--line); color: var(--muted); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn { display: inline-flex; align-items: center; border-radius: 8px; padding: 5px 12px; font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn[disabled] { opacity: .6; cursor: progress; }
+.chat { font-size: 14px; color: var(--muted); margin-inline-start: auto; }
+.files { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.files li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); border-inline-start: 4px solid var(--c); }
+.files li:last-child { border-bottom: 0; }
+.files span { display: block; color: var(--muted); font-size: 15px; }
+.empty-state { padding: 40px 0; color: var(--muted); }
+
+
+#viewer { position: fixed; inset: 0; z-index: 10; background: var(--bg); display: none; flex-direction: column; }
+#viewer.on { display: flex; }
+#viewer header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+#viewer h2 { margin: 0; flex: 1 1 200px; font-size: 20px; }
+#viewer h2::before { display: none; }
+#vbody { flex: 1; min-height: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 16px; }
+#vbody img { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; max-height: none; width: min(100%, 1100px); }
+#vbody.sim { padding: 0; }
+#vbody iframe { border: 0; width: 100%; height: 100%; background: #fff; }
+
+@media (max-width: 800px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px 16px 48px; }
+  h1 { font-size: 28px; }
+  nav.shelf { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 6px; }
+  nav.shelf button { width: auto; white-space: nowrap; border: 1px solid var(--line); background: var(--surface); margin: 0; }
+  nav.shelf .sub { padding-inline-start: 10px; }
+  nav.shelf .sub.empty { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>ארון החומרים בפיזיקה</h1>
+      <p id="summary"></p>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="חיפוש: קפיץ, תאוצה, שדה מגנטי…" aria-label="חיפוש בחומרים"></div>
+  </header>
+  <nav class="shelf" id="shelf" aria-label="נושאים"></nav>
+  <main>
+    <div class="kinds" id="kinds" role="group" aria-label="סוג החומר"></div>
+    <div id="list"></div>
+  </main>
+</div>
+<div id="viewer" role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <header><h2 id="vtitle"></h2><div class="acts" id="vacts"></div><button class="btn" id="vclose">סגירה</button></header>
+  <div id="vbody"></div>
+</div>
+<script src="catalog.js"></script>
+<script>
+const KINDS = { sim: "סימולציה", slides: "מצגת", anim: "אנימציה", image: "איור", video: "סרטון", doc: "מסמך", sheet: "דף עבודה", exam: "מבחן ושאלות" };
+const TOPICS = window.TOPICS || [], ALL = (window.CATALOG || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+const ITEMS = ALL;
+const FILES = ITEMS.flatMap(it => (it.files || []).some(f => /\.(docx|pdf|pptx|xlsx)$/.test(f.path)) ? [it] : []);
+const state = { subject: null, sub: null, kind: null, q: "", files: false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const subjOf = id => TOPICS.find(t => t.id === id);
+const byId = id => ALL.find(i => i.id === id);
+const fmtDate = d => new Date(d + "T12:00:00").toLocaleDateString("he-IL", { month: "long", year: "numeric" });
+
+function readHash() {
+  const [s, sub] = location.hash.replace("#", "").split("-");
+  const t = subjOf(s);
+  state.files = s === "files";
+  state.subject = t ? t.id : null;
+  state.sub = t && t.subs.some(x => x.id === sub) ? sub : null;
+}
+function go(subject, sub) {
+  const h = subject === "files" ? "#files" : subject ? "#" + subject + (sub ? "-" + sub : "") : "#all";
+  if (location.hash === h) { readHash(); render(); } else location.hash = h;
+}
+function matches(it, ignore) {
+  if (ignore !== "topic") { if (state.subject && it.subject !== state.subject) return false; if (state.sub && it.sub !== state.sub) return false; }
+  if (ignore !== "kind" && state.kind && it.kind !== state.kind) return false;
+  if (state.q) { const hay = [it.title, it.desc, it.grade, KINDS[it.kind], subjOf(it.subject)?.name].join(" ").toLowerCase(); if (!state.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false; }
+  return true;
+}
+function render() {
+  $("summary").textContent = `${ITEMS.length} חומרים מוכנים לשיעור, מסודרים לפי נושא. עודכן לאחרונה ב${fmtDate(ALL[0]?.date || "2026-11-16")}.`;
+  const pool = ITEMS.filter(it => matches(it, "topic"));
+  let nav = `<button class="subj" style="--c:var(--ink)" data-s="" aria-current="${!state.subject && !state.files}"><span>כל החומרים</span><span class="n">${pool.length}</span></button><button class="subj" style="--c:var(--accent)" data-s="files" aria-current="${state.files}"><span>קבצים</span><span class="n">${FILES.length}</span></button>`;
+  for (const t of TOPICS) {
+    const n = pool.filter(i => i.subject === t.id).length;
+    nav += `<button class="subj" style="--c:var(--${t.id})" data-s="${t.id}" aria-current="${state.subject === t.id && !state.sub}"><span>${esc(t.name)}</span><span class="n">${n}</span></button>`;
+    for (const s of t.subs) {
+      const m = pool.filter(i => i.subject === t.id && i.sub === s.id).length;
+      nav += `<button class="sub${m ? "" : " empty"}" data-s="${t.id}" data-sub="${s.id}" aria-current="${state.sub === s.id && state.subject === t.id}"><span>${esc(s.name)}</span><span class="n">${m}</span></button>`;
+    }
+  }
+  $("shelf").innerHTML = nav;
+
+  if (state.files) {
+    $("kinds").innerHTML = "";
+    const list = FILES.filter(it => matches(it));
+    $("list").innerHTML = `<h2 style="--c:var(--accent)">קבצים <small>Word ו־PDF להורדה</small></h2><ul class="files">` + list.map(it => `<li style="--c:var(--${it.subject})"><div><b>${esc(it.title)}</b><span>${[KINDS[it.kind], it.grade, subjOf(it.subject).subs.find(s => s.id === it.sub)?.name, fmtDate(it.date)].filter(Boolean).map(esc).join(" · ")}</span></div><div class="acts">${dlButtons(it)}</div></li>`).join("") + `</ul>` + (list.length ? "" : `<p class="empty-state">לא נמצאו קבצים שמתאימים לחיפוש.</p>`);
+    return;
+  }
+  const kpool = ITEMS.filter(it => matches(it, "kind"));
+  $("kinds").innerHTML = `<button data-k="" aria-pressed="${!state.kind}">הכול</button>` + Object.entries(KINDS).filter(([k]) => kpool.some(i => i.kind === k) || state.kind === k)
+    .map(([k, v]) => `<button data-k="${k}" aria-pressed="${state.kind === k}">${v}</button>`).join("");
+
+  const shown = ITEMS.filter(it => matches(it));
+  let html = "";
+  for (const t of TOPICS) for (const s of t.subs) {
+    const g = shown.filter(i => i.subject === t.id && i.sub === s.id);
+    if (!g.length) continue;
+    html += `<h2 style="--c:var(--${t.id})">${esc(s.name)} <small>${esc(t.name)}</small></h2><div class="grid">` + g.map(card).join("") + `</div>`;
+  }
+  $("list").innerHTML = html || `<p class="empty-state">אין כאן חומרים עדיין. </p>`;
+
+}
+function dlButtons(it, ghost) {
+  return (it.files || []).map((f, i) => `<a class="btn${ghost || i ? " ghost" : ""}" href="${esc(f.path)}" download="${esc(f.name)}">הורדה ${esc(f.label)}</a>`).join("");
+}
+function card(it) {
+  let shot;
+  if (it.sim) shot = `<button class="shot cover-fit" data-view="${it.id}" aria-label="הפעלת ${esc(it.title)}"><img src="${esc(it.img)}" alt="" loading="lazy"><span class="go">הפעלה ▸</span></button>`;
+  else if (it.pdf || (it.open && it.kind === "slides")) shot = `<a class="shot${it.tall ? " tall doc" : ""}" href="${esc(it.pdf || it.open)}"${it.pdf ? ' target="_blank" rel="noopener"' : ""} aria-label="פתיחת ${esc(it.title)}"><img src="${esc(it.img)}" alt="" loading="lazy"><span class="go">${it.pdf ? "צפייה" : "הצגה ▸"}</span></a>`;
+  else if (it.img) shot = `<button class="shot${it.tall ? " tall" : ""}" data-view="${it.id}" aria-label="הגדלת ${esc(it.title)}"><img src="${esc(it.img)}" alt="${esc(it.desc)}" loading="lazy"></button>`;
+  else shot = `<a class="shot cover" href="${esc(it.open)}" target="_blank" rel="noopener"><span class="k">${KINDS[it.kind]} · ${esc(it.grade || "")}</span><span class="t">${esc(it.title)}</span><span class="go">פתיחה ↗</span></a>`;
+  const extra = it.open && (it.sim || it.img) ? `<a class="btn ghost" href="${esc(it.open)}" target="_blank" rel="noopener">${esc(it.openLabel || "פתיחה")} ↗</a>` : "";
+  return `<article class="card" style="--c:var(--${it.subject})">${shot}<div class="body">
+  <div class="meta"><span class="pill">${KINDS[it.kind] || ""}</span>${it.grade ? `<span class="tag">${esc(it.grade)}</span>` : ""}<span class="tag">${fmtDate(it.date)}</span></div>
+  <h3>${esc(it.title)}</h3><p>${esc(it.desc)}</p><div class="acts">${dlButtons(it)}${extra}</div></div></article>`;
+}
+
+/* ---- viewer: תמונה מוגדלת או סימולציה חיה בתוך האתר ---- */
+let lastFocus = null;
+async function openViewer(id) {
+  const it = byId(id); if (!it) return;
+  lastFocus = document.activeElement;
+  $("vtitle").textContent = it.title;
+  $("vacts").innerHTML = dlButtons(it, true);
+  const body = $("vbody"); body.className = it.sim ? "sim" : ""; body.innerHTML = "";
+  if (it.sim) {
+    const f = document.createElement("iframe"); f.title = it.title;
+    body.appendChild(f);
+    try { const r = await fetch(it.sim); if (!r.ok) throw 0; f.srcdoc = await r.text(); }
+    catch (e) { f.src = it.sim; }
+  } else {
+    const im = document.createElement("img"); im.src = it.img; im.alt = it.desc; body.appendChild(im);
+  }
+  $("viewer").classList.add("on"); document.body.style.overflow = "hidden"; $("vclose").focus();
+}
+function closeViewer() {
+  $("viewer").classList.remove("on"); $("vbody").innerHTML = ""; document.body.style.overflow = "";
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-view]"); if (v) return openViewer(v.dataset.view);
+});
+$("shelf").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(b.dataset.s || null, b.dataset.sub || null); });
+$("kinds").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.kind = b.dataset.k || null; render(); } });
+$("vclose").addEventListener("click", closeViewer);
+addEventListener("keydown", e => { if (e.key === "Escape" && $("viewer").classList.contains("on")) closeViewer(); });
+$("q").addEventListener("input", e => { state.q = e.target.value.trim(); render(); });
+addEventListener("hashchange", () => { readHash(); render(); });
+readHash(); render();
+</script>
+</body>
+</html>

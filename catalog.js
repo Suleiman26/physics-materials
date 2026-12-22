@@ -1,0 +1,197 @@
+/* קטלוג החומרים. להוספת פריט: מעתיקים פריט קיים ומשנים.
+   subject/sub: מזהים מתוך TOPICS. kind: sim | slides | image | anim | video | doc | exam | sheet
+   img: תמונת הכרטיס. sim: סימולציה שנפתחת באתר. open: קישור. pdf: מסמך לצפייה.
+   files: [{path, name, label}] קבצים להורדה. כל קובץ Word או PDF מופיע אוטומטית גם במדור "קבצים". */
+window.TOPICS = [
+  { id: "elec", name: "חשמל ומגנטיות", subs: [
+    { id: "estat", name: "אלקטרוסטטיקה" },
+    { id: "electron", name: "האלקטרון והמטען היסודי" },
+    { id: "accel", name: "מאיצי חלקיקים" },
+    { id: "circ", name: "מעגלים חשמליים" },
+    { id: "mag", name: "מגנטיות" },
+    { id: "ind", name: "השראה אלקטרומגנטית" }
+  ]},
+  { id: "mech", name: "מכאניקה", subs: [
+    { id: "kin", name: "קינמטיקה" },
+    { id: "dyn", name: "דינמיקה וחוקי ניוטון" },
+    { id: "circm", name: "תנועה מעגלית" },
+    { id: "energy", name: "עבודה ואנרגיה" },
+    { id: "mom", name: "תנע" },
+    { id: "grav", name: "כבידה" }
+  ]},
+  { id: "opt", name: "אופטיקה וגלים", subs: [
+    { id: "light", name: "אור ומהירות האור" },
+    { id: "geo", name: "אופטיקה גיאומטרית" },
+    { id: "waves", name: "גלים" }
+  ]},
+  { id: "gen", name: "כללי", subs: [
+    { id: "chess", name: "שחמט" }
+  ]}
+];
+
+window.CATALOG = [
+  /* ---------- קבצים מהשיחות ---------- */
+  { id: "estat-summary", title: "דף סיכום באלקטרוסטטיקה", subject: "elec", sub: "estat", kind: "doc", grade: "י״ב", date: "2026-11-07",
+    desc: "שני עמודים: זיהוי מקור השדה, תנועה בשדה, טעויות נפוצות, שדה מול פוטנציאל, מוליכים והארקה.",
+    img: "thumbs/doc-estat-summary.jpg", tall: true, pdf: "files/estat-summary.pdf",
+    files: [{ path: "files/estat-summary.pdf", name: "דף סיכום באלקטרוסטטיקה.pdf", label: "PDF" }] },
+  { id: "estat-practice", title: "דף תרגול באלקטרוסטטיקה", subject: "elec", sub: "estat", kind: "sheet", grade: "י״ב", date: "2026-11-07",
+    desc: "שש שאלות, אחת לכל סוג, ושני עמודי פתרונות מלאים.",
+    img: "thumbs/doc-estat-practice.jpg", tall: true, pdf: "files/estat-practice.pdf",
+    files: [{ path: "files/estat-practice.pdf", name: "דף תרגול באלקטרוסטטיקה.pdf", label: "PDF" }] },
+  { id: "lab-em", title: "ניסוי e/m: היחס בין מטען האלקטרון למסתו", subject: "elec", sub: "electron", kind: "sheet", grade: "י״ב", date: "2026-12-10",
+    desc: "תדריך מעבדה בשיטת החקר, עם תחנות עצירה, פיתוח הביטוי ועיבוד באקסל.",
+    img: "thumbs/doc-lab-e-over-m.jpg", tall: true, pdf: "files/lab-e-over-m.pdf",
+    files: [{ path: "files/lab-e-over-m.docx", name: "ניסוי יחס מטען למסה.docx", label: "Word" }, { path: "files/lab-e-over-m.pdf", name: "ניסוי יחס מטען למסה.pdf", label: "PDF" }] },
+  { id: "lab-millikan", title: "ניסוי מיליקן: האם המטען יכול להיות כל מספר?", subject: "elec", sub: "electron", kind: "sheet", grade: "י״ב", date: "2026-11-30",
+    desc: "תדריך מעבדה למדידת המטען היסודי בטיפות שמן.",
+    img: "thumbs/doc-lab-millikan.jpg", tall: true, pdf: "files/lab-millikan.pdf",
+    files: [{ path: "files/lab-millikan.docx", name: "ניסוי מיליקן.docx", label: "Word" }, { path: "files/lab-millikan.pdf", name: "ניסוי מיליקן.pdf", label: "PDF" }] },
+  { id: "lab-impulse", title: "ניסוי מגלה: משפט מתקף–תנע", subject: "mech", sub: "mom", kind: "sheet", grade: "י״א", date: "2026-11-23",
+    desc: "מה קובע את המהירות? ניסוי חקר בשלבים.",
+    img: "thumbs/doc-lab-impulse.jpg", tall: true, pdf: "files/lab-impulse.pdf",
+    files: [{ path: "files/lab-impulse.docx", name: "ניסוי מגלה - משפט מתקף-תנע.docx", label: "Word" }, { path: "files/lab-impulse.pdf", name: "ניסוי מגלה - משפט מתקף-תנע.pdf", label: "PDF" }] },
+  { id: "periscope", title: "בונים פריסקופ בבית", subject: "opt", sub: "geo", kind: "sheet", grade: "", date: "2026-11-22",
+    desc: "דף הוראות לבנייה עם שתי מראות של 5×5 ס״מ.",
+    img: "thumbs/doc-periscope.jpg", tall: true, pdf: "files/periscope.pdf",
+    files: [{ path: "files/periscope.docx", name: "בונים פריסקופ בבית.docx", label: "Word" }, { path: "files/periscope.pdf", name: "בונים פריסקופ בבית.pdf", label: "PDF" }] },
+  { id: "chess-notation", title: "איך רושמים מהלכי שחמט", subject: "gen", sub: "chess", kind: "doc", grade: "", date: "2026-11-23",
+    desc: "דף הסבר קצר לתלמידים מטורניר השחמט.",
+    img: "thumbs/doc-chess-notation.jpg", tall: true, pdf: "files/chess-notation.pdf",
+    files: [{ path: "files/chess-notation.docx", name: "איך רושמים מהלכי שחמט.docx", label: "Word" }, { path: "files/chess-notation.pdf", name: "איך רושמים מהלכי שחמט.pdf", label: "PDF" }] },
+  { id: "freefall-sim", title: "פונקציית מקום–זמן בנפילה חופשית", subject: "mech", sub: "kin", kind: "sim", grade: "י׳", date: "2026-12-08",
+    desc: "גרף מקום–זמן דינמי: שולטים בכיוון הציר ובתנאי ההתחלה ומשווים בין שתי נקודות על הפרבולה.",
+    img: "thumbs/freefall.jpg", sim: "sims/freefall.html",
+    files: [{ path: "sims/freefall.html", name: "נפילה-חופשית.html", label: "HTML" }] },
+  /* ---------- חשמל: מגנטיות ---------- */
+  { id: "velocity-selector", title: "בורר מהירויות", subject: "elec", sub: "mag", kind: "image", grade: "י״ב", date: "2026-09-27",
+    desc: "שדה חשמלי ושדה מגנטי מצטלבים, מאזן הכוחות ותנאי המעבר ללא סטייה.",
+    img: "images/velocity-selector.png", tall: true,
+    files: [{ path: "images/velocity-selector.png", name: "בורר-מהירויות.png", label: "PNG" }] },
+  { id: "mass-spectrograph", title: "ספקטרוגרף מסות", subject: "elec", sub: "mag", kind: "image", grade: "י״ב", date: "2026-09-27",
+    desc: "חלקיקים במסות שונות נעים בקשתות בשדה מגנטי אחיד ופוגעים בגלאי.",
+    img: "images/mass-spectrograph.png", tall: true,
+    files: [{ path: "images/mass-spectrograph.png", name: "ספקטרוגרף-מסות.png", label: "PNG" }] },
+  { id: "three-particles", title: "פרוטון, דאוטרון ואלפא אחרי בורר מהירויות", subject: "elec", sub: "mag", kind: "image", grade: "י״ב", date: "2026-11-16",
+    desc: "שלושת החלקיקים יוצאים באותה מהירות. הדאוטרון והאלפא נעים באותו רדיוס 2r.",
+    img: "images/three-particles.svg",
+    files: [{ path: "images/three-particles.png", name: "שלושה-חלקיקים-בשדה-מגנטי.png", label: "PNG" }, { path: "images/three-particles.svg", name: "שלושה-חלקיקים-בשדה-מגנטי.svg", label: "SVG" }] },
+  { id: "nuclei", title: "פרוטון, דאוטרון וחלקיק אלפא", subject: "elec", sub: "mag", kind: "image", grade: "י״ב", date: "2026-11-16",
+    desc: "שלושת הגרעינים זה לצד זה, עם המטען והמסה של כל אחד.",
+    img: "images/nuclei.svg",
+    files: [{ path: "images/nuclei.png", name: "פרוטון-דאוטרון-אלפא.png", label: "PNG" }, { path: "images/nuclei.svg", name: "פרוטון-דאוטרון-אלפא.svg", label: "SVG" }] },
+  { id: "mass-spec-circles", title: "ספקטרוגרף מסות: מעגלים ברדיוסים שונים", subject: "elec", sub: "mag", kind: "anim", grade: "י״ב", date: "2026-11-16",
+    desc: "ארבעה סוגי חלקיקים באותו מטען ובאותה מהירות נכנסים לשדה מגנטי אחיד. הרדיוס גדל עם המסה, ואפשר לשנות את B.",
+    img: "thumbs/mass-spec-circles.jpg", sim: "sims/mass-spec-circles.html",
+    files: [{ path: "media/mass-spec-circles.mp4", name: "ספקטרוגרף-מסות-מעגלים.mp4", label: "MP4" }, { path: "media/mass-spec-circles.gif", name: "ספקטרוגרף-מסות-מעגלים.gif", label: "GIF" }, { path: "sims/mass-spec-circles.html", name: "ספקטרוגרף-מסות-מעגלים.html", label: "HTML" }] },
+  { id: "particle-cloud", title: "ענן חלקיקים אחרי בורר מהירויות", subject: "elec", sub: "mag", kind: "image", grade: "י״ב", date: "2026-11-16",
+    desc: "20 חלקיקים מארבעה סוגים, בצבעים ובגדלים שונים. לכולם אותו מטען ואותה מהירות, והמסות שונות.",
+    img: "images/particle-cloud.svg",
+    files: [{ path: "images/particle-cloud.png", name: "ענן-חלקיקים-אחרי-בורר.png", label: "PNG" }, { path: "images/particle-cloud.svg", name: "ענן-חלקיקים-אחרי-בורר.svg", label: "SVG" }] },
+  { id: "cyclotron", title: "ציקלוטרון במבט מלמעלה", subject: "elec", sub: "mag", kind: "sim", grade: "י״ב", date: "2026-09-28",
+    desc: "מטען מואץ במרווח בין שני חצאי D, נע בספירלה החוצה ויוצא דרך לוח ההסטה. השדה החשמלי מתהפך בכל חצי סיבוב.",
+    img: "thumbs/cyclotron.jpg", sim: "sims/cyclotron.html",
+    files: [{ path: "sims/cyclotron.html", name: "cyclotron_top_view_animation_v2.html", label: "HTML" }, { path: "media/cyclotron.mp4", name: "ציקלוטרון-מבט-מלמעלה.mp4", label: "MP4" }, { path: "media/cyclotron.gif", name: "ציקלוטרון-מבט-מלמעלה.gif", label: "GIF" }] },
+  { id: "cyclotron-no-ac", title: "ציקלוטרון בלי מתח חילופין", subject: "elec", sub: "mag", kind: "sim", grade: "י״ב", date: "2026-11-16",
+    desc: "מבט מלמעלה על חצאי ה-D כשהשדה החשמלי במרווח קבוע. המטען מואץ, עושה חצי סיבוב, ובמעבר הבא במרווח הוא מואט כי השדה לא התהפך.",
+    img: "thumbs/cyclotron-no-ac.jpg", sim: "sims/cyclotron-no-ac.html",
+    files: [{ path: "sims/cyclotron-no-ac.html", name: "ציקלוטרון-בלי-מתח-חילופין.html", label: "HTML" }, { path: "media/cyclotron-no-ac.mp4", name: "ציקלוטרון-בלי-מתח-חילופין.mp4", label: "MP4" }, { path: "media/cyclotron-no-ac.gif", name: "ציקלוטרון-בלי-מתח-חילופין.gif", label: "GIF" }, { path: "images/cyclotron-no-ac-before.png", name: "ציקלוטרון-לפני-הכניסה.png", label: "PNG לפני הכניסה" }] },
+  { id: "cyclotron-side", title: "ציקלוטרון במבט צד", subject: "elec", sub: "mag", kind: "image", grade: "י״ב", date: "2026-09-28",
+    desc: "שני קוטבי המגנט, שני חצאי ה-D ביניהם ומקור מתח החילופין.",
+    img: "images/cyclotron-side.svg",
+    files: [{ path: "images/cyclotron-side.png", name: "ציקלוטרון-מבט-צד.png", label: "PNG" }, { path: "images/cyclotron-side.svg", name: "ציקלוטרון-מבט-צד.svg", label: "SVG" }] },
+
+  /* ---------- חשמל: אלקטרוסטטיקה ---------- */
+  { id: "streamer", title: "מפולת וסטרימר", subject: "elec", sub: "estat", kind: "sim", grade: "י״ב", date: "2026-10-15",
+    desc: "פריצה חשמלית בין שתי קליפות: מפולת אלקטרונים, סטרימר וקווים שווי פוטנציאל, עם הילוך איטי.",
+    img: "thumbs/streamer.jpg", sim: "sims/streamer.html",
+    files: [{ path: "sims/streamer.html", name: "מפולת-וסטרימר.html", label: "HTML" }] },
+  { id: "two-spheres", title: "שני מוליכים כדוריים מחוברים בתיל", subject: "elec", sub: "estat", kind: "sim", grade: "י״ב", date: "2026-10-19",
+    desc: "סוגרים מפסק בין שני כדורים בפוטנציאלים שונים ורואים את המטען זורם עד להשוואת הפוטנציאל.",
+    img: "thumbs/two-spheres.jpg", sim: "sims/two-spheres.html",
+    files: [{ path: "sims/two-spheres.html", name: "שני-מוליכים-כדוריים.html", label: "HTML" }] },
+  { id: "topo-map", title: "מפה טופוגרפית של גבעה", subject: "elec", sub: "estat", kind: "sim", grade: "י״ב", date: "2026-10-13",
+    desc: "קווי גובה, תבליט תלת־ממדי וחתך של גבעה שאפשר לעצב. אנלוגיה לקווים שווי פוטנציאל.",
+    img: "thumbs/topo.jpg", sim: "sims/topo.html",
+    files: [{ path: "sims/topo.html", name: "מפה-טופוגרפית.html", label: "HTML" }] },
+
+  /* ---------- חשמל: האלקטרון ---------- */
+  { id: "electron-deck", title: "גילוי האלקטרון: תומפסון ומיליקן", subject: "elec", sub: "electron", kind: "slides", grade: "י״ב", date: "2026-11-24",
+    desc: "מצגת על הניסוי של תומפסון למדידת היחס e/m בשפופרת קרן קתודית, וניסוי טיפת השמן של מיליקן למדידת המטען היסודי.",
+    img: "thumbs/slides-electron.jpg", open: "slides/electron.html", openLabel: "הצגה",
+    files: [{ path: "files/slides-electron.pdf", name: "גילוי האלקטרון.pdf", label: "PDF" }] },
+
+  /* ---------- חשמל: מאיצי חלקיקים ---------- */
+  { id: "linac-deck", title: "איך עובד מאיץ קווי (LINAC)", subject: "elec", sub: "accel", kind: "slides", grade: "י״ב", date: "2026-11-17",
+    desc: "8 שקופיות: F=qE, הבעיה של שדה קבוע, מתח RF, צינורות סחיפה, למה הצינורות מתארכים וחללי RF מודרניים.",
+    img: "thumbs/slides-linac.jpg", open: "slides/linac.html", openLabel: "הצגה",
+    files: [{ path: "files/slides-linac.pdf", name: "מאיץ קווי.pdf", label: "PDF" }] },
+  { id: "linac-static-problems", title: "שתי הבעיות של שדה קבוע", subject: "elec", sub: "accel", kind: "image", grade: "י״ב", date: "2026-11-17",
+    desc: "גרף פוטנציאל לאורך שורת לוחות: סוללות נפרדות נותנות ירידות ועליות שמתקזזות, ולוחות במדרגות דורשים מתח כולל ענק.",
+    img: "images/linac-static-problems.svg", tall: true,
+    files: [{ path: "images/linac-static-problems.png", name: "שתי-הבעיות-של-שדה-קבוע.png", label: "PNG" }, { path: "images/linac-static-problems.svg", name: "שתי-הבעיות-של-שדה-קבוע.svg", label: "SVG" }] },
+  { id: "linac-plates", title: "שני לוחות טעונים: F = qE", subject: "elec", sub: "accel", kind: "image", grade: "י״ב", date: "2026-11-17",
+    desc: "קווי שדה בין לוח חיובי ללוח שלילי, וחלקיק +q שמואץ בכיוון השדה.",
+    img: "images/linac-plates.png",
+    files: [{ path: "images/linac-plates.png", name: "שני-לוחות-רקע-לבן.png", label: "PNG לבן" }, { path: "images/linac-plates-dark.png", name: "שני-לוחות-רקע-כהה.png", label: "PNG כהה" }] },
+  { id: "linac-field-direction", title: "חלקיק עם השדה ונגד השדה", subject: "elec", sub: "accel", kind: "image", grade: "י״ב", date: "2026-11-17",
+    desc: "אותו שדה קבוע: חלקיק שנע בכיוונו מואץ, וחלקיק שנע נגדו מואט.",
+    img: "images/linac-with-field.png",
+    files: [{ path: "images/linac-with-field.png", name: "חלקיק-עם-השדה-רקע-לבן.png", label: "עם השדה, לבן" }, { path: "images/linac-against-field.png", name: "חלקיק-נגד-השדה-רקע-לבן.png", label: "נגד השדה, לבן" }, { path: "images/linac-with-field-dark.png", name: "חלקיק-עם-השדה-רקע-כהה.png", label: "עם השדה, כהה" }, { path: "images/linac-against-field-dark.png", name: "חלקיק-נגד-השדה-רקע-כהה.png", label: "נגד השדה, כהה" }] },
+  { id: "linac-rf", title: "גרף מתח RF", subject: "elec", sub: "accel", kind: "image", grade: "י״ב", date: "2026-11-17",
+    desc: "V(t) = V₀cos(ωt) עם מחזור T, והרגעים שבהם החלקיק עובר בפער ופוגש שדה מאיץ.",
+    img: "images/linac-rf.png",
+    files: [{ path: "images/linac-rf.png", name: "גרף-מתח-RF-רקע-לבן.png", label: "PNG לבן" }, { path: "images/linac-rf-dark.png", name: "גרף-מתח-RF-רקע-כהה.png", label: "PNG כהה" }] },
+  { id: "linac-drift", title: "צינורות סחיפה ומקור RF", subject: "elec", sub: "accel", kind: "image", grade: "י״ב", date: "2026-11-17",
+    desc: "מקור חלקיקים, ארבעה צינורות מתארכים המחוברים לסירוגין למקור RF, ופערים מאיצים ביניהם.",
+    img: "images/linac-drift.png",
+    files: [{ path: "images/linac-drift.png", name: "צינורות-סחיפה-רקע-לבן.png", label: "PNG לבן" }, { path: "images/linac-drift-dark.png", name: "צינורות-סחיפה-רקע-כהה.png", label: "PNG כהה" }] },
+  { id: "linac-tubes", title: "צינורות מאיץ מתארכים", subject: "elec", sub: "accel", kind: "image", grade: "י״ב", date: "2026-11-17",
+    desc: "פס קישוטי משקופית הפתיחה: צינורות שהולכים ומתארכים וחלקיק בכל פער.",
+    img: "images/linac-tubes.png",
+    files: [{ path: "images/linac-tubes.png", name: "צינורות-מתארכים-רקע-לבן.png", label: "PNG לבן" }, { path: "images/linac-tubes-dark.png", name: "צינורות-מתארכים-רקע-שקוף.png", label: "PNG שקוף" }] },
+
+  /* ---------- מכאניקה: קינמטיקה ---------- */
+  { id: "accel-booklet-3", title: "חוברת תרגול 3: הפרש זמנים ומהירות רגעית", subject: "mech", sub: "kin", kind: "sheet", grade: "י׳", date: "2026-11-24",
+    desc: "7 שאלות: 3 על שני גופים שיוצאים בהפרש זמנים, 2 על מהירות רגעית מטבלת מדידות ו־2 על גרף תאוצה–זמן (השטח כשינוי במהירות), עם שרטוט המערכת, גרפים ונגזרת. תשובות סופיות בסוף.",
+    img: "thumbs/doc-booklet-3.jpg", tall: true, pdf: "files/booklet-3.pdf",
+    files: [{ path: "files/booklet-3.docx", name: "חוברת תרגול 3 - הפרש זמנים ומהירות רגעית.docx", label: "Word" }, { path: "files/booklet-3.pdf", name: "חוברת תרגול 3 - הפרש זמנים ומהירות רגעית.pdf", label: "PDF" }] },
+  { id: "accel-deck", title: "תאוצה: שיעורים 1–3", subject: "mech", sub: "kin", kind: "slides", grade: "י׳", date: "2026-12-08",
+    desc: "50 שקפים לשלושה שיעורים. שיעור 1: הגדרת התאוצה ופיתוח המשוואות. שיעור 2: סימנים ביחס לציר, דוגמת מפגש עם גרף, ריבוע המהירויות, שיפוע ומהירות רגעית, ובידוד משתנים עם ניסוי העכברים. שיעור 3: נגזרת, מהירות רגעית מטבלת מקום–זמן, הפרש זמנים, וגרף תאוצה–זמן עם תרגיל.",
+    img: "thumbs/slides-accel.jpg", open: "slides/accel.html", openLabel: "הצגה",
+    files: [{ path: "files/slides-accel.pdf", name: "תאוצה שיעורים 1-3.pdf", label: "PDF" }] },
+  { id: "accel-booklet", title: "חוברת תרגול: תנועה בתאוצה קבועה", subject: "mech", sub: "kin", kind: "sheet", grade: "י׳", date: "2026-11-10",
+    desc: "12 שאלות: 4 מילוליות, 4 גרפיות, 2 תרשימי עקבות ו-2 משולבות, עם תשובות סופיות.",
+    img: "thumbs/doc-booklet-1.jpg", tall: true, pdf: "files/booklet-1.pdf",
+    files: [{ path: "files/booklet-1.docx", name: "חוברת תרגול 1 - תנועה בתאוצה קבועה.docx", label: "Word" }, { path: "files/booklet-1.pdf", name: "חוברת תרגול 1 - תנועה בתאוצה קבועה.pdf", label: "PDF" }] },
+  { id: "accel-booklet-2", title: "חוברת תרגול 2: תאוצה, ריבוע המהירויות וגרפים", subject: "mech", sub: "kin", kind: "sheet", grade: "י׳", date: "2026-11-17",
+    desc: "10 שאלות לשיעור 2: נוסחאות כולל ריבוע המהירויות, גרפי מהירות–זמן ומקום–זמן, מהירות רגעית משיפוע המשיק, מפגש, ושרטוט המערכת בכל שאלה. תשובות סופיות בסוף.",
+    img: "thumbs/doc-booklet-2.jpg", tall: true, pdf: "files/booklet-2.pdf",
+    files: [{ path: "files/booklet-2.docx", name: "חוברת תרגול 2 - ריבוע המהירויות וגרפים.docx", label: "Word" }, { path: "files/booklet-2.pdf", name: "חוברת תרגול 2 - ריבוע המהירויות וגרפים.pdf", label: "PDF" }] },
+
+  /* ---------- מכאניקה: דינמיקה ---------- */
+  { id: "newton2-task", open: "sims/newton2.html", openLabel: "קישור לתלמידים", title: "משימה מסכמת: החוק השני של ניוטון", subject: "mech", sub: "dyn", kind: "sim", grade: "י״א", date: "2026-11-03",
+    desc: "משימה אינטראקטיבית: סימולציה, גרפים, שאלת מעבדה בסגנון בגרות ואתגר חקר, עם בדיקה עצמית.",
+    img: "thumbs/newton2.jpg", sim: "sims/newton2.html",
+    files: [{ path: "sims/newton2.html", name: "משימה-מסכמת-חוק-שני.html", label: "HTML" }] },
+  { id: "two-body-incline", title: "מערכת דו־גופית עם מישור משופע", subject: "mech", sub: "dyn", kind: "sim", grade: "י״א", date: "2026-09-30",
+    desc: "שני גופים מחוברים בחוט, אחד מהם על מישור משופע, עם גרף מהירות־זמן.",
+    img: "thumbs/incline.jpg", sim: "sims/incline.html",
+    files: [{ path: "sims/incline.html", name: "מערכת-דו-גופית-מישור-משופע.html", label: "HTML" }] },
+
+  /* ---------- מכאניקה: תנע ---------- */
+  { id: "momentum-summary", title: "דף סיכום במתקף ותנע", subject: "mech", sub: "mom", kind: "doc", grade: "י״א", date: "2026-12-07",
+    desc: "שני עמודים: תנע, מתקף ומשפט מתקף–תנע, שלוש דרכים לחשב מתקף וכוח ממוצע, שימור תנע (גם בציר אחד), והתנגשויות: מצח, פלסטית, רתע ודו־ממדית.",
+    img: "thumbs/momentum-summary.jpg", tall: true,
+    files: [{ path: "files/momentum-summary.pdf", name: "דף-סיכום-מתקף-ותנע.pdf", label: "PDF" }] },
+
+  /* ---------- מכאניקה: תנועה מעגלית ---------- */
+
+  /* ---------- אופטיקה ---------- */
+  { id: "speed-of-light", title: "איך מדדו את מהירות האור", subject: "opt", sub: "light", kind: "slides", grade: "י״א", date: "2026-11-15",
+    desc: "מצגת היסטורית מונפשת: גלילאו, רמר, בראדלי, פיזו, פוקו, מיכלסון, ומיקרוגל עם שוקולד.",
+    img: "thumbs/slides-speed.jpg", open: "slides/speed.html", openLabel: "הצגה",
+    files: [{ path: "files/slides-speed.pdf", name: "איך מדדו את מהירות האור.pdf", label: "PDF" }] },
+
+  /* ---------- כללי ---------- */
+];

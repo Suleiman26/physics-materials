@@ -1,0 +1,851 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>מפולת וסטרימר</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* Layout concept: one dark "lab bench" scene (two spherical shells, a gap, one electron) with the stage chips above it and the measurements below it. */
+:root{
+  --bg:#080b12; --panel:#0e131d; --raised:#141b29; --line:#1f2a3d;
+  --fg:#e2e9f6; --muted:#8c9bb4;
+  --electron:#5fe0ff; --ion:#ffb347; --neg:#6f9bff; --pos:#ff8a73; --spark:#a99bff; --warn:#ffd166;
+  --display:"Secular One","Rubik",system-ui,sans-serif;
+  --body:"Assistant","Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;direction:rtl}
+.wrap{
+  max-width:1000px;margin-inline:auto;display:grid;gap:18px;
+  padding-block:22px 44px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap>*{min-width:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,5.4vw,46px);line-height:1.1;margin:0;text-wrap:balance}
+.lede{margin:6px 0 0;color:var(--muted);max-width:62ch}
+.num{direction:ltr;unicode-bidi:isolate;font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.mode{display:inline-flex;max-width:100%;margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg{font:inherit;font-weight:600;font-size:15px;padding:9px 18px;color:var(--muted);background:transparent;border:0;cursor:pointer}
+.seg+.seg{border-inline-start:1px solid var(--line)}
+.seg.on{color:var(--fg);background:rgba(169,155,255,.18)}
+.modedesc{margin:10px 0 0;color:var(--muted);max-width:78ch;font-size:15px}
+.ln.iso{border-top-style:dashed;border-top-color:#7be0a8}
+.ctl[hidden]{display:none}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;margin:0;padding:0}
+.stages button{
+  width:100%;display:flex;align-items:center;gap:9px;padding:10px 12px;font:inherit;font-size:15px;
+  color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer;text-align:start;
+}
+.stages .n{font-family:var(--mono);font-size:12px;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;flex:none}
+.stages button.past{color:var(--fg)}
+.stages button.on{color:var(--fg);border-color:var(--spark);background:rgba(169,155,255,.13)}
+.stages button.fail{border-color:var(--warn);background:rgba(255,209,102,.08)}
+@media (max-width:560px){.stages{grid-template-columns:repeat(2,1fr)}}
+
+.scene{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#070a11}
+.scene canvas{display:block;width:100%;height:clamp(250px,48vw,430px)}
+.tag{position:absolute;font-size:13px;line-height:1.4;padding:2px 9px;border-radius:99px;background:rgba(8,11,18,.72);border:1px solid var(--line)}
+.tag.l{top:10px;left:10px;color:var(--neg)}
+.tag.r{top:10px;right:10px;color:var(--pos)}
+.tag.b{bottom:8px;left:50%;transform:translateX(-50%);color:var(--muted);white-space:nowrap}
+
+.cap{margin:12px 0 0;min-height:6.6em;max-width:78ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.ln{width:16px;height:0;border-top:2px solid var(--spark);display:inline-block;flex:none}
+
+.controls{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 24px;align-items:end;
+  padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+}
+.ctl{display:grid;gap:6px;min-width:0}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}
+.ctl output{font-family:var(--mono);direction:ltr;color:var(--spark)}
+.ctl input[type=range]{width:100%;direction:ltr;accent-color:var(--spark);margin:0}
+.hint{font-size:13px;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:600;padding:9px 18px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--spark);border-color:var(--spark);color:#0c0a1c;min-width:116px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px}
+.toggles label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.toggles input{accent-color:var(--spark)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--spark);outline-offset:2px}
+
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin:0;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.read div{background:var(--panel);padding:10px 14px;min-width:0}
+.read dt{font-size:13px;color:var(--muted)}
+.read dd{margin:2px 0 0;font-family:var(--mono);font-size:19px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read dd sup{font-size:.62em}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.charts figure{margin:0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
+.charts h2{font-size:16px;margin:0}
+.charts p{margin:2px 0 8px;font-size:13.5px;color:var(--muted)}
+.charts canvas{display:block;width:100%;height:170px}
+
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 16px}
+.notes summary{cursor:pointer;padding:10px 0;font-weight:600}
+.notes ul{margin:0 0 12px;padding-inline-start:20px;color:var(--muted);font-size:15px}
+.notes li+li{margin-top:6px}
+</style>
+
+<main class="wrap" lang="he" dir="rtl">
+  <header>
+    <h1>מפולת וסטרימר</h1>
+    <p class="lede">איך אלקטרון חופשי אחד באוויר הופך לערוץ מוליך בין שתי קליפות טעונות. בחרו אם המתח עולה לאט, כמו במכונה, או מופעל בבת אחת, וראו איך השדה וקווי שווי הפוטנציאל משתנים.</p>
+    <div class="mode" role="radiogroup" aria-label="אופן העלייה במתח">
+      <button type="button" class="seg on" id="mSlow" role="radio" aria-checked="true">עלייה איטית במתח</button>
+      <button type="button" class="seg" id="mFast" role="radio" aria-checked="false">עלייה מהירה במתח</button>
+    </div>
+    <p class="modedesc" id="modedesc"></p>
+  </header>
+
+  <ol class="stages" id="stages">
+    <li><button type="button" data-stage="1"><span class="n">1</span>מפולת</button></li>
+    <li><button type="button" data-stage="2"><span class="n">2</span>סטרימר</button></li>
+    <li><button type="button" data-stage="3"><span class="n">3</span>ערוץ מלא</button></li>
+    <li><button type="button" data-stage="4"><span class="n">4</span>פריקה, אור וקול</button></li>
+  </ol>
+
+  <section aria-label="סימולציה">
+    <div class="scene">
+      <canvas id="cv" role="img" aria-label="סימולציה של מפולת אלקטרונים והיווצרות סטרימר בין שתי קליפות כדוריות"></canvas>
+      <span class="tag l">קליפה שלילית <span class="num" id="vL">0.0 kV</span></span>
+      <span class="tag r">קליפה חיובית <span class="num" id="vR">0.0 kV</span></span>
+      <span class="tag b">מרווח <span class="num">1.5</span> ס״מ</span>
+    </div>
+    <p class="cap" id="cap" aria-live="polite"></p>
+    <ul class="legend">
+      <li><span class="dot" style="background:var(--electron)"></span>אלקטרון</li>
+      <li><span class="dot" style="background:var(--ion)"></span>יון חיובי</li>
+      <li><span class="dot" style="background:#5d6a82;width:5px;height:5px"></span>מולקולת אוויר</li>
+      <li><span class="ln"></span>קו שדה (בהיר יותר = שדה חזק יותר)</li>
+      <li><span class="ln iso"></span>קו שווי פוטנציאל (המספר בקילו־וולט, כחול שלילי, אדום חיובי)</li>
+    </ul>
+  </section>
+
+  <section class="controls" aria-label="בקרה">
+    <div class="ctl">
+      <div class="top"><label for="ef">שדה שמופעל בבת אחת</label><output id="efo" for="ef">4.00 MV/m</output></div>
+      <input type="range" id="ef" min="2" max="5" step="0.05" value="4">
+      <span class="hint">מתחת ל־3 האלקטרונים נקלטים. בכ־3.6 הסטרימר נוצר ליד הקליפה החיובית, ובשדה חזק יותר הוא נוצר קרוב יותר לאמצע המרווח.</span>
+    </div>
+    <div class="ctl">
+      <div class="top"><label for="sp">מהירות הסימולציה</label><output id="spo" for="sp">×1</output></div>
+      <input type="range" id="sp" min="-2" max="0.6" step="0.02" value="0">
+      <span class="hint">סקאלה לוגריתמית, מ־×0.01 עד ×4.</span>
+    </div>
+    <div class="ctl">
+      <div class="toggles">
+        <label><input type="checkbox" id="tl" checked>קווי שדה</label>
+        <label><input type="checkbox" id="tq" checked>שווי פוטנציאל</label>
+        <label><input type="checkbox" id="ti" checked>יונים</label>
+        <label><input type="checkbox" id="ts">צליל נפץ</label>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn primary" id="play">הפעל</button>
+        <button type="button" class="btn" id="reset">איפוס</button>
+      </div>
+    </div>
+  </section>
+
+  <dl class="read" aria-label="מדידות">
+    <div><dt>שדה חיצוני</dt><dd id="rE">-</dd></div>
+    <div><dt>מתח בין הקליפות</dt><dd id="rU">-</dd></div>
+    <div><dt>אלקטרונים בראש המפולת</dt><dd id="rN">-</dd></div>
+    <div><dt>שדה המטען המרחבי ביחס לחיצוני</dt><dd id="rS">-</dd></div>
+    <div><dt>זמן בסימולציה</dt><dd id="rT">-</dd></div>
+    <div><dt>קצב הסימולציה</dt><dd id="rR">-</dd></div>
+    <div><dt>מקום יצירת הסטרימר, מהקליפה השלילית</dt><dd id="rP">-</dd></div>
+    <div><dt>מפולות עד הפריצה</dt><dd id="rK">-</dd></div>
+  </dl>
+
+  <section class="charts" aria-label="גרפים">
+    <figure>
+      <h2>מספר האלקטרונים לאורך המסלול</h2>
+      <p>ציר אנכי לוגריתמי. הקו המקווקו הוא הסף של כ־<span class="num">10<sup>8</sup></span> אלקטרונים, שבו השדה של המפולת שווה לשדה החיצוני.</p>
+      <canvas id="ca"></canvas>
+    </figure>
+    <figure>
+      <h2>השדה לאורך הציר בין הקליפות</h2>
+      <p>האזור הכתום הוא שדה מעל הסף של כ־<span class="num">3 MV/m</span>, שבו יינון גובר על לכידה.</p>
+      <canvas id="cb"></canvas>
+    </figure>
+    <figure>
+      <h2>פוטנציאל לאורך הציר</h2>
+      <p>כל קו מקווקו הוא קו שווי פוטנציאל, והנקודה מראה היכן הוא חוצה את הציר. היכן שהעקומה תלולה, השדה חזק והקווים צפופים.</p>
+      <canvas id="cc"></canvas>
+    </figure>
+  </section>
+
+  <details class="notes">
+    <summary>מה המודל כולל ומה הוא מפשט</summary>
+    <ul>
+      <li>בעלייה איטית המתח גדל עד שאחת המפולות מגיעה לגודל קריטי. כל מפולת נמשכת עשרות ננו־שניות, ובזמן הזה המתח כמעט לא משתנה, ולכן היא מחושבת בשדה קבוע. בעלייה מהירה המתח מוחל בבת אחת על שדה גבוה מהסף.</li>
+      <li>קווי שווי הפוטנציאל מחושבים מגרף הפוטנציאל לאורך הציר ומורחבים הצדה בקירוב. הצורה שלהם סביב הערוץ איכותית. מה שמדויק הוא הכיוון: הקווים מצטופפים היכן שהשדה חזק, נדחסים מול ראש הסטרימר, נסוגים אל הקליפות בזמן הפריקה ונעלמים כשהמתח יורד.</li>
+      <li>זהו מודל איכותי של מפולת טאונסנד וסטרימר במרווח אחיד של <span class="num">1.5</span> ס״מ. מקדם היינון והמהירויות מכוילים להמחשה, והמספרים אינם תוצאה של מדידה.</li>
+      <li>מהירות הסחיפה של אלקטרונים באוויר היא בערך <span class="num">1.5×10<sup>7</sup></span> ס״מ לשנייה. יונים איטיים פי מאות, ולכן הם נשארים כמעט במקומם. הסטרימר מתקדם בערך פי 7 מהר יותר מהאלקטרונים במפולת.</li>
+      <li>הסף של כ־<span class="num">10<sup>8</sup></span> אלקטרונים מבוסס על קריטריון מיק (Meek). בפועל הוא תלוי בלחץ, בלחות ובצורת האלקטרודות.</li>
+      <li>הזמן מואט פי עשרות מיליונים, ובכל שלב בקצב אחר, כדי שאפשר יהיה לראות את התהליך. הקצב מוצג בשורת המדידות.</li>
+      <li>מקום היווצרות הסטרימר תלוי בשדה. סמוך לשדה הסף (כ־3.6 MV/m) המפולת חוצה כמעט את כל המרווח, והסטרימר נוצר ליד הקליפה החיובית ומתקדם לעבר השלילית. בשדה חזק יותר הוא נוצר בתוך המרווח ומתפתח לשני הכיוונים. במכונה שנטענת לאט הפריצה מתרחשת קרוב לשדה הסף.</li>
+      <li>בקצה חד, ובברק, הערוץ מתחיל במקום שבו השדה חזק ביותר ומתארך מהקצה שלו. בפועל הוא מסתעף ולא מתקדם בקו ישר.</li>
+      <li>הסימולציה אינה מדמה פוטויינון, המנגנון שמאפשר לראש החיובי להתקדם נגד כיוון סחיפת האלקטרונים.</li>
+    </ul>
+  </details>
+</main>
+
+<script>
+(() => {
+'use strict';
+/* ---------- model constants (qualitative, tuned for demonstration) ---------- */
+const D = 1.5;          // gap, cm
+const E_TH = 3.0;       // MV/m, ionization starts to beat attachment
+const K_ALPHA = 60;     // 1/cm, effective ionization slope above threshold
+const N_CRIT = 1e8;     // Meek criterion
+const RAMP = 0.333;     // MV/m per second of physical time (about 5 kV/s)
+const V_E = 0.015;      // electron drift, cm/ns
+const rnd = Math.random;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const gauss = () => { let u = 0; for (let i = 0; i < 4; i++) u += rnd(); return (u - 2) * 1.73; };
+const $ = id => document.getElementById(id);
+
+const cv = $('cv'), ctx = cv.getContext('2d');
+const ca = $('ca'), cx_a = ca.getContext('2d');
+const cb = $('cb'), cx_b = cb.getContext('2d');
+const cc = $('cc'), cx_c = cc.getContext('2d');
+const ui = {
+  play: $('play'), reset: $('reset'), field: $('ef'), fieldOut: $('efo'), speed: $('sp'), speedOut: $('spo'),
+  lines: $('tl'), ions: $('ti'), snd: $('ts'), cap: $('cap'),
+  chips: Array.from(document.querySelectorAll('[data-stage]')),
+  rE: $('rE'), rU: $('rU'), rN: $('rN'), rS: $('rS'), rT: $('rT'), rR: $('rR'), rP: $('rP'), rK: $('rK'),
+  vL: $('vL'), vR: $('vR'), iso: $('tq'), mSlow: $('mSlow'), mFast: $('mFast'), modeDesc: $('modedesc')
+};
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let S = null, playing = false, last = 0, tnow = 0, dpr = 1, mode = 'slow';
+const G = {};
+const cloud = Array.from({ length: 160 }, () => ({ u: gauss(), v: gauss(), ph: rnd() * 6.28 }));
+let molecules = [];
+let marks = [];
+
+/* ---------- run state ---------- */
+function makeBranches() {
+  const b = [];
+  for (let i = 0; i < 7; i++) {
+    b.push({ x: 0.15 + rnd() * (D - 0.3), side: rnd() < 0.5 ? -1 : 1, dirx: rnd() < 0.7 ? 1 : -1, ang: 0.5 + rnd() * 0.7, len: 0.08 + rnd() * 0.17, k: rnd() * 10 });
+  }
+  return b;
+}
+function newRun() {
+  const slow = mode === 'slow', E = slow ? 0 : +ui.field.value;
+  S = {
+    stage: 'idle', E, alpha: slow ? 0 : K_ALPHA * (E / E_TH - 1) * (0.9 + 0.2 * rnd()), U0: E * D * 10,
+    t: 0, x: 0.03, N: 1, r: 0, xs: 0, xa: 0, xc: 0, tb: 0, uFrac: 1, I: 0, fade: 0, tramp: 0, tries: 0, nextTry: 3.2 + 0.1 * rnd(),
+    ions: [], flashes: [], ionAcc: 0, flAcc: 0,
+    wp: [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3], branches: makeBranches()
+  };
+}
+const isTerminal = () => S.stage === 'done' || (mode === 'fast' && (S.stage === 'weak' || S.stage === 'dead'));
+const ry = x => 0.035 + 0.045 * Math.sqrt(Math.max(x, 0));            // avalanche radius, cm
+const ratio = () => (S.N / N_CRIT) * Math.sqrt(0.75 / Math.max(S.x, 0.08)); // space-charge field / external field
+
+function spawnIons(x0, x1) {
+  const dens = Math.min(1, Math.log10(Math.max(S.N, 1) + 1) / 8) * 520;   // drawn ions per cm
+  S.ionAcc += dens * Math.max(0, x1 - x0);
+  while (S.ionAcc >= 1 && S.ions.length < 2600) {
+    S.ionAcc -= 1;
+    const x = x0 + (x1 - x0) * rnd();
+    S.ions.push({ x: x - 0.012 * rnd(), y: gauss() * ry(x) * 0.7 });
+  }
+  if (S.ionAcc > 400) S.ionAcc = 0;
+}
+function spawnFlashes(dtr, cxm, spread) {
+  S.flAcc += dtr * (12 + Math.min(40, 6 * Math.log10(Math.max(S.N, 1) + 1)));
+  while (S.flAcc >= 1) {
+    S.flAcc -= 1;
+    if (S.flashes.length < 90) S.flashes.push({ x: cxm + gauss() * 0.025, y: gauss() * spread, born: tnow });
+  }
+  if (S.flAcc > 20) S.flAcc = 0;
+}
+
+function startStreamer() {
+  S.stage = 'streamer'; S.xs = S.x; S.xa = S.x; S.xc = Math.max(0.02, S.x - 0.25); S.fade = 0;
+}
+function bridge() { S.stage = 'bridged'; S.tb = 0; boom(); }
+
+function launchAttempt() {
+  S.alpha = K_ALPHA * (S.E / E_TH - 1) * (0.9 + 0.2 * rnd());
+  S.x = 0.03; S.N = 1; S.r = 0; S.t = 0; S.ions = []; S.flashes = []; S.ionAcc = 0; S.flAcc = 0; S.fade = 0;
+  S.tries++; S.stage = 'avalanche';
+}
+function resumeRamp() {
+  S.stage = 'ramp'; S.x = 0.03; S.N = 1; S.r = 0; S.t = 0; S.ions = []; S.flashes = []; S.fade = 0;
+  S.nextTry = S.E + 0.09 + 0.08 * rnd();
+}
+
+function step(dtr) {
+  if (!S) return;
+  const st = S.stage;
+  if (st === 'ramp') {
+    const dp = dtr * 3;
+    S.tramp += dp;
+    S.E = Math.min(5, S.nextTry, S.E + RAMP * dp); S.U0 = S.E * D * 10;
+    if (S.E >= S.nextTry) launchAttempt();
+  } else if (st === 'avalanche') {
+    const dt = dtr * 40, x0 = S.x;
+    S.t += dt;
+    S.x = Math.min(D, S.x + V_E * dt);
+    S.N = Math.exp(S.alpha * (S.x - 0.03));
+    S.r = ratio();
+    spawnIons(x0, S.x);
+    spawnFlashes(dtr, S.x, ry(S.x));
+    if (S.N < 0.08) S.stage = 'dead';
+    else if (S.r >= 1 && S.x > 0.12) startStreamer();
+    else if (S.x >= D) S.stage = 'weak';
+  } else if (st === 'streamer') {
+    const dt = dtr * 5, vs = 0.1 * (S.E / 4);
+    S.t += dt;
+    S.xa = Math.min(D, S.xa + vs * dt);
+    S.xc = Math.max(0, S.xc - vs * dt);
+    spawnFlashes(dtr, rnd() < 0.5 ? S.xa : S.xc, 0.02);
+    if (S.xa >= D && S.xc <= 0) bridge();
+  } else if (st === 'bridged') {
+    const dt = dtr * 1.2;
+    S.t += dt; S.tb += dt;
+    S.uFrac = Math.exp(-S.tb / 1.2);
+    S.I = (1 - Math.exp(-S.tb / 0.12)) * S.uFrac;
+    if (S.uFrac < 0.03) { S.stage = 'done'; S.uFrac = 0; S.I = 0; S.fade = 0; }
+  } else if (st === 'weak' || st === 'dead' || st === 'done') {
+    S.fade += dtr;
+    if (mode === 'slow' && st !== 'done' && S.fade > 2) resumeRamp();
+  }
+}
+
+/* ---------- field profile along the axis, in MV/m ---------- */
+const hh = (u, w) => 2 * u * w / (u * u + w * w);
+const logi = a => 1 / (1 + Math.exp(-a / 0.02));
+function Eprof(x) {
+  const st = S.stage;
+  let e = 1;
+  if (st === 'avalanche' || st === 'weak' || st === 'dead') {
+    const A = Math.min(S.r, 2.5), w = 0.08, xf = S.x, xt = Math.max(0, S.x - 0.3);
+    e += A * (hh(x - xf, w) - hh(x - xt, w));
+  } else if (st !== 'idle' && st !== 'ramp') {
+    e = 1 - 0.9 * logi(x - S.xc) * (1 - logi(x - S.xa));
+    const bump = c => Math.exp(-Math.pow((x - c) / 0.07, 2));
+    if (S.xa < D - 0.005) e += 1.7 * bump(S.xa);
+    if (S.xc > 0.005) e += 1.7 * bump(S.xc);
+    if (st === 'bridged' || st === 'done') e *= S.uFrac;
+  }
+  return Math.max(0, S.E * e);
+}
+
+/* ---------- sound ---------- */
+let ac = null;
+function audio() {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+}
+function boom() {
+  if (quiet || !ui.snd.checked) return;
+  audio(); if (!ac) return;
+  try {
+    const sr = ac.sampleRate, len = Math.floor(sr * 0.55), buf = ac.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 20) + Math.sin(2 * Math.PI * 70 * t) * Math.exp(-t * 11) * 0.8;
+    }
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = buf; g.gain.value = 0.45; src.connect(g); g.connect(ac.destination); src.start();
+  } catch (e) { /* sound is optional */ }
+}
+
+/* ---------- geometry ---------- */
+let quiet = false;
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  [cv, ca, cb, cc].forEach(c => { c.width = Math.round(c.clientWidth * dpr); c.height = Math.round(c.clientHeight * dpr); });
+  const W = cv.clientWidth, H = cv.clientHeight;
+  G.W = W; G.H = H; G.s = clamp(W / 900, 0.55, 1.15);
+  G.xC = W * 0.12; G.xA = W * 0.88; G.ppc = (G.xA - G.xC) / D; G.cy = H / 2; G.R = H * 1.1;
+  molecules = Array.from({ length: Math.round(W * H / 900) }, () => ({ u: rnd(), v: rnd() - 0.5 }));
+  marks = [];
+  const stp = 22 * G.s;
+  for (let dy = -H * 0.46; dy <= H * 0.46; dy += stp) marks.push({ dy, r: rnd() * 0.75, r2: rnd() * 0.75 });
+}
+const px = x => G.xC + x * G.ppc;
+const surf = dy => G.R - Math.sqrt(G.R * G.R - dy * dy);
+
+/* ---------- scene drawing ---------- */
+function drawElectrode(left) {
+  const { xC, xA, cy, R, s } = G;
+  const cxs = left ? xC - R : xA + R, edge = left ? xC : xA, away = left ? -70 : 70;
+  const gr = ctx.createLinearGradient(edge + away, 0, edge, 0);
+  gr.addColorStop(0, '#0d1422'); gr.addColorStop(1, left ? '#2a3a5c' : '#4a2f38');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cxs, cy, R, 0, 6.2832); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = left ? 'rgba(111,155,255,.65)' : 'rgba(255,138,115,.65)'; ctx.stroke();
+  const stp = 22 * s;
+  ctx.lineWidth = 1.4 * s;
+  for (const m of marks) {
+    for (let k = 0; k < 2; k++) {
+      const dy = m.dy + k * stp / 2, inset = (12 + k * 16) * s, r = k ? m.r2 : m.r;
+      const a = clamp((S.U0 * S.uFrac / 55 - r) / 0.25, 0, 1);
+      if (a <= 0.02) continue;
+      const x = left ? edge - surf(dy) - inset : edge + surf(dy) + inset, y = cy + dy, h = 3.6 * s;
+      ctx.strokeStyle = (left ? 'rgba(130,170,255,' : 'rgba(255,150,130,') + a.toFixed(2) + ')';
+      ctx.beginPath(); ctx.moveTo(x - h, y); ctx.lineTo(x + h, y);
+      if (!left) { ctx.moveTo(x, y - h); ctx.lineTo(x, y + h); }
+      ctx.stroke();
+    }
+  }
+}
+function drawField() {
+  const heads = [];
+  if (S.stage === 'avalanche') heads.push([S.x, clamp(S.r, 0, 1) * 0.55]);
+  else if (S.stage === 'streamer') heads.push([S.xa, 0.5], [S.xc, 0.5]);
+  const n = 48, gap = G.H * 0.075;
+  ctx.lineWidth = 1.1 * G.s; ctx.lineCap = 'butt';
+  for (let i = -5; i <= 5; i++) {
+    const dy = i * gap, off = surf(dy), x0 = G.xC - off, x1 = G.xA + off;
+    let ax = x0, ay = G.cy + dy;
+    for (let k = 1; k <= n; k++) {
+      const nx = x0 + (x1 - x0) * k / n, xm = (nx - G.xC) / G.ppc;
+      let f = 0;
+      for (const h of heads) f += h[1] * Math.exp(-Math.pow((xm - h[0]) / 0.12, 2));
+      const ny = G.cy + dy * (1 - clamp(f, 0, 0.7));
+      const e = Eprof(xm) / E_TH;
+      ctx.strokeStyle = 'rgba(185,198,222,' + clamp(0.02 + 0.13 * Math.min(e, 3), 0.02, 0.55).toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(nx, ny); ctx.stroke();
+      ax = nx; ay = ny;
+    }
+  }
+}
+function drawIons() {
+  if (!ui.ions.checked) return;
+  let a = 0.8;
+  if (S.stage === 'done') a *= clamp(1 - S.fade / 1.5, 0, 1);
+  else if (S.stage === 'weak' || S.stage === 'dead') a *= clamp(1 - S.fade / 2, 0, 1);
+  else if (S.stage === 'bridged') a *= 0.85;
+  if (a <= 0.01) return;
+  ctx.fillStyle = 'rgba(255,179,71,' + a.toFixed(3) + ')';
+  const sz = 2.2 * G.s;
+  for (const p of S.ions) ctx.fillRect(px(p.x) - sz / 2, G.cy + p.y * G.ppc - sz / 2, sz, sz);
+}
+const wig = x => G.s * (7 * Math.sin(x * 11 + S.wp[0]) + 4 * Math.sin(x * 27 + S.wp[1]) + 2.5 * Math.sin(x * 61 + S.wp[2])) + Math.sin(tnow * 40 + x * 90) * 0.8 * G.s;
+function pathPts(x0, x1) {
+  const n = Math.max(2, Math.ceil((x1 - x0) * G.ppc / 4)), pts = [];
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; pts.push([px(x), G.cy + wig(x)]); }
+  return pts;
+}
+function strokePts(pts, col, w) {
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+}
+function headGlow(xm, rgb, plus) {
+  const x = px(xm), y = G.cy + wig(xm), r = 20 * G.s;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, 'rgba(' + rgb + ',0.85)'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.5 * G.s;
+  const h = 3.8 * G.s;
+  ctx.beginPath(); ctx.moveTo(x - h, y); ctx.lineTo(x + h, y);
+  if (plus) { ctx.moveTo(x, y - h); ctx.lineTo(x, y + h); }
+  ctx.stroke();
+}
+function drawChannel() {
+  const st = S.stage;
+  if (st !== 'streamer' && st !== 'bridged' && st !== 'done') return;
+  let b, ws;
+  if (st === 'streamer') { b = 0.55; ws = 0.7; }
+  else if (st === 'bridged') { b = 0.35 + 0.65 * S.I; ws = 0.7 + 1.3 * S.I; }
+  else { b = 0.35 * clamp(1 - S.fade / 1.5, 0, 1); ws = 0.7; if (b <= 0.005) return; }
+  const s = G.s, pts = pathPts(S.xc, S.xa);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  strokePts(pts, 'rgba(110,130,255,' + (0.16 * b).toFixed(3) + ')', 18 * s * ws);
+  strokePts(pts, 'rgba(160,172,255,' + (0.38 * b).toFixed(3) + ')', 8 * s * ws);
+  strokePts(pts, 'rgba(240,244,255,' + (0.95 * b).toFixed(3) + ')', 2.2 * s * ws);
+  for (const br of S.branches) {
+    const d = Math.min(br.x - S.xc, S.xa - br.x);
+    if (d <= 0.02) continue;
+    const L = br.len * G.ppc * clamp(d / 0.12, 0, 1), bx = px(br.x), by = G.cy + wig(br.x);
+    const dx = br.dirx * Math.cos(br.ang), dy = br.side * Math.sin(br.ang), bp = [[bx, by]];
+    for (let k = 1; k <= 4; k++) { const t = k / 4; bp.push([bx + dx * L * t + Math.sin(br.k + k * 2.1) * 3 * s, by + dy * L * t + Math.cos(br.k + k * 1.7) * 3 * s]); }
+    strokePts(bp, 'rgba(150,165,255,' + (0.2 * b).toFixed(3) + ')', 5 * s * ws);
+    strokePts(bp, 'rgba(225,230,255,' + (0.6 * b).toFixed(3) + ')', 1.2 * s);
+  }
+  if (st === 'streamer') {
+    if (S.xa < D - 0.005) headGlow(S.xa, '95,224,255', false);
+    if (S.xc > 0.005) headGlow(S.xc, '255,179,71', true);
+  }
+  ctx.restore();
+}
+function electron(x, y, r, a) {
+  ctx.fillStyle = 'rgba(95,224,255,' + a.toFixed(3) + ')';
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+}
+function drawCloud() {
+  const st = S.stage, s = G.s;
+  if (st === 'idle' || st === 'ramp') {
+    const x = px(0.03), p = 0.5 + 0.5 * Math.sin(tnow * 3);
+    ctx.strokeStyle = 'rgba(95,224,255,' + (0.25 + 0.4 * p).toFixed(2) + ')'; ctx.lineWidth = 1.4 * s;
+    ctx.beginPath(); ctx.arc(x, G.cy, (8 + 6 * p) * s, 0, 6.2832); ctx.stroke();
+    electron(x, G.cy, 3.2 * s, 1);
+    return;
+  }
+  let a = 1, xm = S.x;
+  if (st === 'streamer') { xm = S.xs; a = clamp(1 - (S.xa - S.xs) / 0.3, 0, 1); }
+  else if (st === 'weak' || st === 'dead') a = clamp(1 - S.fade / 2, 0, 1);
+  else if (st === 'bridged' || st === 'done') return;
+  if (S.N < 1) a *= clamp(S.N, 0.2, 1);
+  if (a <= 0.01) return;
+  const M = S.N <= 1 ? 1 : Math.min(150, Math.round(1 + 16 * Math.log10(S.N)));
+  const cxp = px(xm), sy = ry(xm) * G.ppc;
+  if (M === 1) { electron(cxp, G.cy, 3.2 * s, a); return; }
+  const gl = clamp(Math.log10(S.N) / 8, 0, 1) * 0.2 * a;
+  const rg = Math.max(16 * s, sy * 1.6), g = ctx.createRadialGradient(cxp, G.cy, 0, cxp, G.cy, rg);
+  g.addColorStop(0, 'rgba(95,224,255,' + gl.toFixed(3) + ')'); g.addColorStop(1, 'rgba(95,224,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cxp, G.cy, rg, 0, 6.2832); ctx.fill();
+  ctx.fillStyle = 'rgba(95,224,255,' + (0.9 * a).toFixed(3) + ')';
+  ctx.beginPath();
+  const r = 2 * s;
+  for (let i = 0; i < M; i++) {
+    const p = cloud[i], jx = Math.sin(tnow * 9 + p.ph) * 0.2, jy = Math.cos(tnow * 8 + p.ph * 1.3) * 0.2;
+    const x = cxp + (p.u + jx) * 0.025 * G.ppc, y = G.cy + (p.v + jy) * sy;
+    ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832);
+  }
+  ctx.fill();
+}
+function drawFlashes() {
+  S.flashes = S.flashes.filter(f => tnow - f.born < 0.35);
+  ctx.lineWidth = 1.2 * G.s;
+  for (const f of S.flashes) {
+    const a = (tnow - f.born) / 0.35;
+    ctx.strokeStyle = 'rgba(95,224,255,' + ((1 - a) * 0.8).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(px(f.x), G.cy + f.y * G.ppc, (2 + 9 * a) * G.s, 0, 6.2832); ctx.stroke();
+  }
+}
+function drawFlashOverlay() {
+  if (S.stage !== 'bridged') return;
+  const a = 0.32 * S.I;
+  if (a < 0.01) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(G.W / 2, G.cy, 10, G.W / 2, G.cy, G.W * 0.6);
+  g.addColorStop(0, 'rgba(190,175,255,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(190,175,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, G.W, G.H); ctx.restore();
+}
+function draw() {
+  const { W, H, s, xC, xA, cy } = G;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.fillStyle = '#070a11'; ctx.fillRect(0, 0, W, H);
+  const bg = ctx.createRadialGradient(W / 2, cy, 10, W / 2, cy, W * 0.5);
+  bg.addColorStop(0, 'rgba(60,80,140,.11)'); bg.addColorStop(1, 'rgba(60,80,140,0)');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(120,135,165,.28)';
+  for (const m of molecules) ctx.fillRect(xC + m.u * (xA - xC), cy + m.v * H * 0.92, 1.4 * s, 1.4 * s);
+  drawElectrode(true); drawElectrode(false);
+  const dimY = H - 34 * s;
+  ctx.strokeStyle = '#34425e'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(xC, dimY); ctx.lineTo(xA, dimY); ctx.moveTo(xC, dimY - 5); ctx.lineTo(xC, dimY + 5); ctx.moveTo(xA, dimY - 5); ctx.lineTo(xA, dimY + 5); ctx.stroke();
+  if (ui.lines.checked) drawField();
+  if (ui.iso.checked) drawIso();
+  drawIons();
+  drawChannel();
+  drawCloud();
+  drawFlashes();
+  drawFlashOverlay();
+}
+
+/* ---------- potential and equipotential lines ---------- */
+const NP = 180;
+const PT = { U: 0, ph: new Float32Array(NP + 1), ok: false };
+function computePotential() {
+  const U = S.U0 * S.uFrac;
+  PT.U = U;
+  if (U < 0.3) { PT.ok = false; return; }
+  let sum = 0, prev = Eprof(0);
+  PT.ph[0] = 0;
+  for (let i = 1; i <= NP; i++) { const e = Eprof(D * i / NP); sum += 0.5 * (e + prev); prev = e; PT.ph[i] = sum; }
+  const k = sum > 1e-9 ? U / sum : 0;
+  for (let i = 1; i <= NP; i++) PT.ph[i] *= k;
+  PT.ok = k > 0;
+}
+function xAtPhi(v) {
+  const p = PT.ph; let lo = 0, hi = NP;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (p[m] <= v) lo = m; else hi = m; }
+  const d = p[hi] - p[lo];
+  return D * (lo + (d > 1e-9 ? clamp((v - p[lo]) / d, 0, 1) : 0)) / NP;
+}
+function isoDV() { return (mode === 'fast' && S.E > 4.33) ? 10 : 5; }
+function isoLevels() {
+  const out = [];
+  if (!PT.ok) return out;
+  const half = PT.U / 2, dV = isoDV(), kmax = Math.floor(half / dV + 1e-6);
+  for (let k = -kmax; k <= kmax; k++) {
+    const V = k * dV, fade = clamp((half - Math.abs(V)) / 1.5, 0, 1);
+    if (fade <= 0) continue;
+    const vrel = V + half;
+    out.push({ V, fade, x0: D * vrel / PT.U, xk: xAtPhi(vrel) });
+  }
+  return out;
+}
+function sigmaCm() {
+  const st = S.stage;
+  return (st === 'avalanche' || st === 'weak' || st === 'dead') ? 0.16 : st === 'streamer' ? 0.24 : 0.3;
+}
+function isoRGB(V) { return V < 0 ? '111,155,255' : V > 0 ? '255,138,115' : '215,255,232'; }
+function isoX(L, dy, sg) {
+  const g = Math.exp(-Math.pow(dy / G.ppc / sg, 2));
+  const xc = L.x0 + (L.xk - L.x0) * g;
+  return G.xC + xc * G.ppc + (2 * xc / D - 1) * surf(dy);
+}
+function drawIso() {
+  if (!PT.ok) return;
+  const s = G.s, sg = sigmaCm(), lv = isoLevels(), dV = isoDV(), n = 44;
+  ctx.save();
+  ctx.setLineDash([6 * s, 4 * s]);
+  for (const L of lv) {
+    ctx.strokeStyle = 'rgba(' + isoRGB(L.V) + ',' + (0.6 * L.fade).toFixed(3) + ')';
+    ctx.lineWidth = (L.V === 0 ? 1.8 : 1.2) * s;
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const dy = G.H * (i / n - 0.5), X = isoX(L, dy, sg);
+      if (i) ctx.lineTo(X, G.cy + dy); else ctx.moveTo(X, G.cy + dy);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.font = '11px "IBM Plex Mono",ui-monospace,monospace'; ctx.direction = 'ltr'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const gap = (G.xA - G.xC) * dV / PT.U, every = gap >= 30 ? 1 : gap >= 15 ? 2 : 4;
+  for (const L of lv) {
+    if (Math.round(L.V / dV) % every !== 0) continue;
+    ctx.fillStyle = 'rgba(' + isoRGB(L.V) + ',' + (0.95 * L.fade).toFixed(3) + ')';
+    ctx.fillText((L.V > 0 ? '+' : L.V < 0 ? '−' : '') + Math.abs(L.V), isoX(L, 42 - G.cy, sg), 42);
+  }
+  ctx.restore();
+}
+
+/* ---------- charts ---------- */
+const AX = '#2a3750', TX = '#8c9bb4';
+function drawChartC() {
+  const { w, h } = chartBase(cc, cx_c), c = cx_c;
+  const L = 40, Rg = 10, T = 10, B = 24, pw = w - L - Rg, ph = h - T - B, ym = 40;
+  const X = x => L + x / D * pw, Y = v => T + (1 - (v + ym) / (2 * ym)) * ph;
+  const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+  c.strokeStyle = AX; c.lineWidth = 1; c.fillStyle = TX; c.textBaseline = 'middle'; c.textAlign = 'right';
+  [-40, -20, 0, 20, 40].forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - Rg, Y(v)); c.stroke(); c.fillText(sgn(v), L - 6, Y(v)); });
+  xTicks(c, w, h, B, X);
+  c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('kV', L + 6, T);
+  if (!PT.ok) return;
+  const half = PT.U / 2, lv = isoLevels();
+  c.save(); c.setLineDash([3, 4]); c.lineWidth = 1;
+  for (const q of lv) {
+    c.strokeStyle = 'rgba(' + isoRGB(q.V) + ',' + (0.55 * q.fade).toFixed(3) + ')';
+    c.beginPath(); c.moveTo(L, Y(q.V)); c.lineTo(w - Rg, Y(q.V)); c.stroke();
+  }
+  c.restore();
+  c.strokeStyle = '#a99bff'; c.lineWidth = 2; c.beginPath();
+  for (let i = 0; i <= NP; i++) { const px_ = X(D * i / NP), py_ = Y(PT.ph[i] - half); if (i) c.lineTo(px_, py_); else c.moveTo(px_, py_); }
+  c.stroke();
+  for (const q of lv) {
+    c.fillStyle = 'rgba(' + isoRGB(q.V) + ',' + q.fade.toFixed(3) + ')';
+    c.beginPath(); c.arc(X(q.xk), Y(q.V), 3, 0, 6.2832); c.fill();
+  }
+}
+function chartBase(c, c2d) {
+  const w = c.clientWidth, h = c.clientHeight;
+  c2d.setTransform(dpr, 0, 0, dpr, 0, 0); c2d.clearRect(0, 0, w, h);
+  c2d.font = '11px "IBM Plex Mono",ui-monospace,monospace'; c2d.direction = 'ltr';
+  return { w, h };
+}
+function xTicks(c, w, h, B, X) {
+  c.fillStyle = TX; c.textBaseline = 'top';
+  [0, 0.5, 1, 1.5].forEach(x => {
+    c.textAlign = x === 0 ? 'left' : x === D ? 'right' : 'center';
+    c.fillText(x === D ? '1.5 cm' : x === 0 ? '0' : x.toFixed(1), X(x), h - B + 6);
+  });
+}
+function drawChartA() {
+  const { w, h } = chartBase(ca, cx_a), c = cx_a;
+  const L = 34, Rg = 10, T = 10, B = 24, pw = w - L - Rg, ph = h - T - B, y0 = -1.5, y1 = 9.5;
+  const X = x => L + x / D * pw, Y = v => T + (1 - (v - y0) / (y1 - y0)) * ph;
+  c.strokeStyle = AX; c.lineWidth = 1; c.fillStyle = TX; c.textBaseline = 'middle'; c.textAlign = 'right';
+  [0, 2, 4, 6, 8].forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - Rg, Y(v)); c.stroke(); c.fillText(String(v), L - 6, Y(v)); });
+  xTicks(c, w, h, B, X);
+  c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('log10 N', L + 6, T);
+  c.save(); c.setLineDash([6, 4]); c.strokeStyle = '#a99bff'; c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(L, Y(8)); c.lineTo(w - Rg, Y(8)); c.stroke(); c.restore();
+  const st = S.stage, al = st === 'ramp' ? K_ALPHA * (S.E / E_TH - 1) : S.alpha;
+  const val = x => al * (x - 0.03) / Math.LN10;
+  const xe = (st === 'idle' || st === 'ramp') ? 0.03 : (st === 'streamer' || st === 'bridged' || st === 'done') ? S.xs : S.x;
+  c.save(); c.beginPath(); c.rect(L, T, pw, ph); c.clip();
+  if (st === 'idle' || st === 'ramp' || st === 'avalanche') {
+    c.setLineDash([4, 4]); c.strokeStyle = '#5d6a82'; c.lineWidth = 1.5; c.beginPath();
+    for (let x = xe; x <= D + 1e-6; x += 0.02) { const px_ = X(x), py_ = Y(val(x)); x === xe ? c.moveTo(px_, py_) : c.lineTo(px_, py_); }
+    c.stroke(); c.setLineDash([]);
+  }
+  c.strokeStyle = '#5fe0ff'; c.lineWidth = 2.2; c.beginPath();
+  for (let x = 0.03; x <= xe + 1e-6; x += 0.01) { const px_ = X(x), py_ = Y(val(x)); x === 0.03 ? c.moveTo(px_, py_) : c.lineTo(px_, py_); }
+  c.lineTo(X(xe), Y(val(xe))); c.stroke();
+  c.fillStyle = '#5fe0ff'; c.beginPath(); c.arc(X(xe), Y(clamp(val(xe), y0, y1)), 4, 0, 6.2832); c.fill();
+  c.restore();
+  c.fillStyle = '#a99bff'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText('10^8', w - Rg - 2, Y(8) - 3);
+}
+function drawChartB() {
+  const { w, h } = chartBase(cb, cx_b), c = cx_b;
+  const L = 34, Rg = 10, T = 10, B = 24, pw = w - L - Rg, ph = h - T - B, ymax = 15;
+  const X = x => L + x / D * pw, Y = v => T + (1 - v / ymax) * ph;
+  c.strokeStyle = AX; c.lineWidth = 1; c.fillStyle = TX; c.textBaseline = 'middle'; c.textAlign = 'right';
+  [0, 5, 10, 15].forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - Rg, Y(v)); c.stroke(); c.fillText(String(v), L - 6, Y(v)); });
+  xTicks(c, w, h, B, X);
+  c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('MV/m', L + 6, T);
+  const n = 140, pts = [];
+  for (let i = 0; i <= n; i++) { const x = D * i / n; pts.push([X(x), Y(Math.min(ymax, Eprof(x)))]); }
+  const area = () => { c.beginPath(); c.moveTo(X(0), Y(0)); pts.forEach(p => c.lineTo(p[0], p[1])); c.lineTo(X(D), Y(0)); c.closePath(); };
+  c.save(); c.beginPath(); c.rect(L, T, pw, Y(E_TH) - T); c.clip(); area(); c.fillStyle = 'rgba(255,179,71,.38)'; c.fill(); c.restore();
+  c.save(); c.beginPath(); c.rect(L, Y(E_TH), pw, Y(0) - Y(E_TH)); c.clip(); area(); c.fillStyle = 'rgba(169,155,255,.16)'; c.fill(); c.restore();
+  c.strokeStyle = '#a99bff'; c.lineWidth = 2; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+  c.save(); c.setLineDash([6, 4]); c.strokeStyle = '#ffb347'; c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(L, Y(E_TH)); c.lineTo(w - Rg, Y(E_TH)); c.stroke(); c.restore();
+  c.fillStyle = '#ffb347'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText('3', w - Rg - 2, Y(E_TH) - 3);
+  c.lineWidth = 3; c.strokeStyle = '#6f9bff'; c.beginPath(); c.moveTo(X(0), T); c.lineTo(X(0), Y(0)); c.stroke();
+  c.strokeStyle = '#ff8a73'; c.beginPath(); c.moveTo(X(D), T); c.lineTo(X(D), Y(0)); c.stroke();
+}
+
+/* ---------- readouts, captions, chips ---------- */
+function setText(el, v) { if (el._v !== v) { el.innerHTML = v; el._v = v; } }
+function fmtN(N) {
+  if (N < 1) return N.toFixed(2);
+  if (N < 1000) return String(Math.round(N));
+  const e = Math.floor(Math.log10(N));
+  return (N / Math.pow(10, e)).toFixed(1) + '×10<sup>' + e + '</sup>';
+}
+const CAPS = {
+  idle: 'אלקטרון חופשי אחד, שמקורו בקרינה טבעית, נמצא ליד הקליפה השלילית. השדה בין הקליפות מאיץ אותו לעבר הקליפה החיובית. לחצו הפעל.',
+  avalanche: 'אלקטרון שצבר מספיק אנרגיה מייַן מולקולת אוויר ומשחרר אלקטרון נוסף. כל אלקטרון חדש מואץ גם הוא, ולכן מספרם גדל אקספוננציאלית. היונים החיוביים כבדים בהרבה ונשארים מאחור.',
+  streamer: 'המטען המופרד במפולת יוצר שדה משלו, והשדה בקצה גדל פי כמה. בקצה נוצרים אלקטרונים חדשים בלי להמתין למפולת הבאה. הערוץ מוליך ולכן השדה בתוכו נחלש, והקצוות מתקדמים לשני הכיוונים: ראש שלילי לעבר הקליפה החיובית וראש חיובי לעבר השלילית.',
+  bridged: 'הערוץ מחבר בין הקליפות, מטען רב עובר דרכו והקליפות מתנטרלות. האוויר בערוץ מתחמם, מולקולות מתעוררות ופולטות פוטונים (האור שרואים), וההתפשטות המהירה של האוויר יוצרת את הנפץ.',
+  done: 'הקליפות נפרקו כמעט לגמרי והערוץ מתקרר. כדי לקבל ניצוץ נוסף צריך לטעון אותן מחדש, והעבודה שמבצעים בסיבוב הלוחות היא שמחזירה את המתח.',
+  weak: 'המפולת הגיעה לקליפה החיובית, אבל נצברו בה מעט מדי אלקטרונים כדי לשנות את השדה. אין סטרימר ואין ניצוץ. הגדילו את השדה כדי להגיע לכ־10⁸ אלקטרונים.',
+  dead: 'בשדה הזה האלקטרונים נקלטים במולקולות לפני שהם צוברים אנרגיה מספקת ליינון, והמפולת דועכת. נדרש שדה חזק מכ־3 MV/m.'
+};
+const CAPS2 = {
+  idleSlow: 'המתח בין הקליפות עדיין אפס. לחצו הפעל כדי להעלות אותו לאט, וראו איך קווי שווי הפוטנציאל נכנסים מהקליפות אל המרווח.',
+  rampLow: 'המתח עולה לאט והשדה בין הקליפות גדל. קווי שווי הפוטנציאל זזים מהקליפות לעבר האמצע וצפופים יותר ככל שהמתח גבוה יותר. מתחת לכ־3 MV/m אלקטרונים נקלטים במולקולות ואין מפולות.',
+  rampHigh: 'המתח ממשיך לעלות. מדי פעם אלקטרון חופשי מתחיל מפולת. כל עוד היא קטנה מכ־10⁸ אלקטרונים היא מגיעה לקליפה בלי לשנות את השדה ונגמרת בלי פריצה.',
+  weakSlow: 'המפולת הזאת הייתה קטנה מדי והגיעה לקליפה בלי לשנות את השדה. המתח ממשיך לעלות, והמפולת הבאה תגדל יותר.',
+  streamerAnode: 'הסטרימר נוצר ליד הקליפה החיובית ומתקדם לעבר השלילית. הראש שלו חיובי והוא נע נגד כיוון האלקטרונים, כי קרינה אולטרה־סגולה מהראש יוצרת אלקטרונים חדשים לפניו. קווי שווי הפוטנציאל נדחסים מול הראש, כי הערוץ מוליך ומחזיק את פוטנציאל הקליפה.',
+  bridgedExtra: ' קווי שווי הפוטנציאל נסוגים אל הקליפות ונעלמים כשהמתח יורד.'
+};
+function capText() {
+  const st = S.stage;
+  if (st === 'idle' && mode === 'slow') return CAPS2.idleSlow;
+  if (st === 'ramp') return S.E < 3 ? CAPS2.rampLow : CAPS2.rampHigh;
+  if (st === 'weak' && mode === 'slow') return CAPS2.weakSlow;
+  if (st === 'streamer' && S.xs > D - 0.25) return CAPS2.streamerAnode;
+  if (st === 'bridged') return CAPS.bridged + CAPS2.bridgedExtra;
+  return CAPS[st];
+}
+const fmtRate = v => String(+v.toPrecision(2));
+function updateUI() {
+  const st = S.stage, sp = speedVal();
+  const rate = st === 'ramp' ? 3 : st === 'avalanche' ? 40 : st === 'streamer' ? 5 : st === 'bridged' ? 1.2 : 0;
+  setText(ui.rE, S.E.toFixed(2) + ' MV/m');
+  setText(ui.rU, (S.U0 * S.uFrac).toFixed(1) + ' kV');
+  setText(ui.rN, fmtN(S.N));
+  setText(ui.rS, (st === 'streamer' || st === 'bridged' || st === 'done') ? '≥ 1' : S.r < 0.01 ? '&lt; 0.01' : S.r.toFixed(2));
+  setText(ui.rT, st === 'ramp' ? S.tramp.toFixed(1) + ' s' : S.t.toFixed(S.t < 10 ? 2 : 1) + ' ns');
+  setText(ui.rR, rate ? fmtRate(rate * sp) + (st === 'ramp' ? ' s/s' : ' ns/s') : '-');
+  const Unow = S.U0 * S.uFrac;
+  setText(ui.vL, Unow < 0.05 ? '0.0 kV' : '−' + (Unow / 2).toFixed(1) + ' kV');
+  setText(ui.vR, Unow < 0.05 ? '0.0 kV' : '+' + (Unow / 2).toFixed(1) + ' kV');
+  setText(ui.rK, mode === 'slow' ? String(S.tries) : '-');
+  setText(ui.rP, (st === 'streamer' || st === 'bridged' || st === 'done') ? Math.round(S.xs / D * 100) + '%' : '-');
+  setText(ui.cap, capText());
+  let cur = 0, fail = false;
+  if (st === 'avalanche') cur = 1;
+  else if (st === 'streamer') cur = 2;
+  else if (st === 'bridged') cur = S.tb < 0.9 ? 3 : 4;
+  else if (st === 'done') cur = 4;
+  else if (st === 'weak' || st === 'dead') { cur = 1; fail = true; }
+  ui.chips.forEach(b => {
+    const n = +b.dataset.stage;
+    b.classList.toggle('on', n === cur); b.classList.toggle('past', n < cur); b.classList.toggle('fail', fail && n === cur);
+  });
+  const label = st === 'idle' ? 'הפעל' : isTerminal() ? 'הפעל שוב' : playing ? 'השהה' : 'המשך';
+  if (ui.play.textContent !== label) ui.play.textContent = label;
+}
+
+/* ---------- controls ---------- */
+function speedVal() { return Math.pow(10, +ui.speed.value); }
+function beginRun() { S.stage = mode === 'slow' ? 'ramp' : 'avalanche'; playing = true; if (ui.snd.checked) audio(); }
+function jump(target) {
+  newRun();
+  if (mode === 'slow') { S.E = 3.7; S.U0 = S.E * D * 10; S.alpha = K_ALPHA * (S.E / E_TH - 1) * 1.04; }
+  S.stage = 'avalanche'; quiet = true;
+  const ready = () => {
+    if (isTerminal()) return true;
+    if (target === 1) return S.stage === 'avalanche' ? (S.x >= 0.6 || S.r >= 0.3) : true;
+    if (target === 2) return S.stage === 'streamer' && S.xa - S.xs >= 0.2;
+    if (target === 3) return S.stage === 'bridged' && S.tb >= 0.05;
+    return S.stage === 'bridged' && S.tb >= 2;
+  };
+  let n = 0;
+  while (n++ < 9000 && !ready()) step(0.01);
+  quiet = false; playing = false;
+}
+ui.play.addEventListener('click', () => {
+  if (S.stage === 'idle') beginRun();
+  else if (isTerminal()) { newRun(); beginRun(); }
+  else playing = !playing;
+});
+ui.reset.addEventListener('click', () => { newRun(); playing = false; });
+ui.field.addEventListener('input', () => {
+  ui.fieldOut.textContent = (+ui.field.value).toFixed(2) + ' MV/m';
+  newRun(); playing = false;
+});
+ui.field.addEventListener('change', () => beginRun());
+const showSpeed = () => { ui.speedOut.textContent = '×' + (+speedVal().toPrecision(2)); };
+ui.speed.addEventListener('input', showSpeed);
+showSpeed();
+const fieldCtl = ui.field.closest('.ctl');
+const MODEDESC = {
+  slow: 'המתח עולה לאט, כמו במכונה שנטענת בסיבוב הלוחות. מדי פעם אלקטרון חופשי מתחיל מפולת, ובשדה הנמוך מהסף היא נגמרת בלי פריצה. הפריצה מתרחשת קרוב לשדה הסף, והסטרימר נוצר ליד הקליפה החיובית.',
+  fast: 'המתח מוחל בבת אחת על שדה גבוה מהסף, כמו בפולס מתח. המפולת הראשונה מגיעה לגודל קריטי בתוך המרווח, והסטרימר נוצר שם ומתפתח לשני הכיוונים. אפשר לבחור את גודל השדה.'
+};
+function applyModeUI() {
+  ui.mSlow.classList.toggle('on', mode === 'slow'); ui.mFast.classList.toggle('on', mode === 'fast');
+  ui.mSlow.setAttribute('aria-checked', String(mode === 'slow')); ui.mFast.setAttribute('aria-checked', String(mode === 'fast'));
+  fieldCtl.hidden = mode === 'slow';
+  ui.modeDesc.textContent = MODEDESC[mode];
+}
+function setMode(m) { mode = m; applyModeUI(); newRun(); playing = false; beginRun(); }
+ui.mSlow.addEventListener('click', () => { if (mode !== 'slow') setMode('slow'); });
+ui.mFast.addEventListener('click', () => { if (mode !== 'fast') setMode('fast'); });
+ui.snd.addEventListener('change', () => { if (ui.snd.checked) audio(); });
+ui.chips.forEach(b => b.addEventListener('click', () => jump(+b.dataset.stage)));
+
+/* ---------- loop ---------- */
+function frame(now) {
+  const dtr = Math.min(0.05, (now - last) / 1000);
+  last = now; tnow = now / 1000;
+  if (playing) step(dtr * speedVal());
+  computePotential();
+  draw(); drawChartA(); drawChartB(); drawChartC(); updateUI();
+  requestAnimationFrame(frame);
+}
+resize();
+window.addEventListener('resize', resize);
+if (window.ResizeObserver) {
+  new ResizeObserver(() => { if (cv.clientWidth !== G.W || cv.clientHeight !== G.H) resize(); }).observe(document.querySelector('.wrap'));
+}
+applyModeUI();
+newRun();
+if (reduce) jump(2);
+else setTimeout(() => { if (S && S.stage === 'idle') beginRun(); }, 700);
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="600" viewBox="0 0 680 300" role="img">
+<title>פרוטון, דאוטרון וחלקיק אלפא</title>
+<desc>שלושה גרעינים זה לצד זה: פרוטון יחיד, דאוטרון שהוא פרוטון ונויטרון, וחלקיק אלפא עם שני פרוטונים ושני נויטרונים.</desc>
+<style>text{font-family:Assistant,"Arial Hebrew",Arial,sans-serif;fill:#1d2a3a}.th{font-size:14px;font-weight:600}.ts{font-size:12px;fill:#4a5768}</style>
+<rect width="680" height="300" fill="#ffffff"/>
+<circle cx="130" cy="100" r="18" fill="#D85A30"/>
+<text class="th" x="130" y="100" text-anchor="middle" dominant-baseline="central" style="fill:#FAECE7">+</text>
+<circle cx="327" cy="100" r="18" fill="#D85A30"/>
+<text class="th" x="327" y="100" text-anchor="middle" dominant-baseline="central" style="fill:#FAECE7">+</text>
+<circle cx="353" cy="100" r="18" fill="#B4B2A9"/>
+<circle cx="537" cy="87" r="18" fill="#D85A30"/>
+<text class="th" x="537" y="87" text-anchor="middle" dominant-baseline="central" style="fill:#FAECE7">+</text>
+<circle cx="563" cy="87" r="18" fill="#B4B2A9"/>
+<circle cx="537" cy="113" r="18" fill="#B4B2A9"/>
+<circle cx="563" cy="113" r="18" fill="#D85A30"/>
+<text class="th" x="563" y="113" text-anchor="middle" dominant-baseline="central" style="fill:#FAECE7">+</text>
+<text class="th" x="130" y="168" text-anchor="middle">פרוטון</text>
+<text class="ts" x="130" y="190" text-anchor="middle">¹H</text>
+<text class="ts" x="130" y="210" text-anchor="middle">q = +e</text>
+<text class="ts" x="130" y="230" text-anchor="middle">m ≈ 1u</text>
+<text class="th" x="340" y="168" text-anchor="middle">דאוטרון</text>
+<text class="ts" x="340" y="190" text-anchor="middle">²H</text>
+<text class="ts" x="340" y="210" text-anchor="middle">q = +e</text>
+<text class="ts" x="340" y="230" text-anchor="middle">m ≈ 2u</text>
+<text class="th" x="550" y="168" text-anchor="middle">חלקיק אלפא</text>
+<text class="ts" x="550" y="190" text-anchor="middle">⁴He</text>
+<text class="ts" x="550" y="210" text-anchor="middle">q = +2e</text>
+<text class="ts" x="550" y="230" text-anchor="middle">m ≈ 4u</text>
+<circle cx="400" cy="270" r="7" fill="#D85A30"/>
+<text class="ts" x="388" y="274" text-anchor="end">פרוטון</text>
+<circle cx="300" cy="270" r="7" fill="#B4B2A9"/>
+<text class="ts" x="288" y="274" text-anchor="end">נויטרון</text>
+</svg>

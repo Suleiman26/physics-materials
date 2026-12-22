@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1200" viewBox="0 0 680 600" role="img" font-family="Heebo, 'Arial Hebrew', Arial, sans-serif">
+<title>שתי הבעיות של שדה חשמלי קבוע</title>
+<desc>למעלה: לוחות עם סוללות נפרדות, הפוטנציאל יורד ועולה לסירוגין והרווח נטו אפס. למטה: לוחות במדרגות, הפוטנציאל רק יורד אבל המתח הכולל מצטבר.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="600" fill="#FFFFFF"/>
+<g fill="#1B2430" font-size="14" font-weight="500" text-anchor="middle">
+<text x="340" y="28" direction="rtl">בעיה 1: לכל זוג לוחות סוללה משלו</text>
+<text x="80" y="56">+</text><text x="160" y="56">−</text><text x="240" y="56">+</text><text x="320" y="56">−</text><text x="400" y="56">+</text><text x="480" y="56">−</text><text x="560" y="56">+</text>
+<text x="340" y="334" direction="rtl">בעיה 2: לוחות מסודרים כמו מדרגות</text>
+</g>
+<g fill="#D3D1C7" stroke="#5F5E5A" stroke-width="0.5">
+<rect x="76" y="66" width="8" height="48" rx="2"/><rect x="156" y="66" width="8" height="48" rx="2"/><rect x="236" y="66" width="8" height="48" rx="2"/><rect x="316" y="66" width="8" height="48" rx="2"/><rect x="396" y="66" width="8" height="48" rx="2"/><rect x="476" y="66" width="8" height="48" rx="2"/><rect x="556" y="66" width="8" height="48" rx="2"/>
+<rect x="76" y="370" width="8" height="48" rx="2"/><rect x="156" y="370" width="8" height="48" rx="2"/><rect x="236" y="370" width="8" height="48" rx="2"/><rect x="316" y="370" width="8" height="48" rx="2"/><rect x="396" y="370" width="8" height="48" rx="2"/><rect x="476" y="370" width="8" height="48" rx="2"/><rect x="556" y="370" width="8" height="48" rx="2"/>
+</g>
+<line x1="40" y1="90" x2="68" y2="90" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="40" y1="394" x2="68" y2="394" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+<g stroke="#888780" stroke-width="0.8">
+<line x1="60" y1="138" x2="60" y2="236"/><line x1="60" y1="236" x2="620" y2="236"/>
+<line x1="60" y1="440" x2="60" y2="540"/><line x1="60" y1="540" x2="620" y2="540"/>
+</g>
+<g fill="#5F5E5A" font-size="12" text-anchor="middle">
+<text x="48" y="148">V</text><text x="48" y="450">V</text>
+<text x="80" y="360">0</text><text x="160" y="360">−1</text><text x="240" y="360">−2</text><text x="320" y="360">−3</text><text x="400" y="360">−4</text><text x="480" y="360">−5</text><text x="560" y="360">−6 kV</text>
+<text x="340" y="288" direction="rtl">כל ירידה מתקזזת בעלייה, והרווח נטו הוא אפס</text>
+<text x="340" y="566" direction="rtl">החלקיק רק יורד, אבל זה בדיוק מקור אחד של ⁦6 kV⁩</text>
+<text x="340" y="586" direction="rtl">כדי לרדת ⁦10 MV⁩ צריך ⁦10 MV⁩ אמיתיים, והבידוד נפרץ</text>
+</g>
+<g stroke-width="3" stroke-linecap="round">
+<line x1="80" y1="150" x2="160" y2="216" stroke="#1D9E75"/>
+<line x1="160" y1="216" x2="240" y2="150" stroke="#D85A30" stroke-dasharray="6 5"/>
+<line x1="240" y1="150" x2="320" y2="216" stroke="#1D9E75"/>
+<line x1="320" y1="216" x2="400" y2="150" stroke="#D85A30" stroke-dasharray="6 5"/>
+<line x1="400" y1="150" x2="480" y2="216" stroke="#1D9E75"/>
+<line x1="480" y1="216" x2="560" y2="150" stroke="#D85A30" stroke-dasharray="6 5"/>
+</g>
+<line x1="150" y1="262" x2="180" y2="262" stroke="#1D9E75" stroke-width="3"/>
+<line x1="330" y1="262" x2="360" y2="262" stroke="#D85A30" stroke-width="3" stroke-dasharray="6 5"/>
+<g fill="#5F5E5A" font-size="12"><text x="188" y="266" direction="rtl" text-anchor="end">ירידה: רווח אנרגיה</text><text x="368" y="266" direction="rtl" text-anchor="end">עלייה: הפסד אנרגיה</text><text x="602" y="496">6 kV</text></g>
+<polyline points="80,450 160,464 240,478 320,492 400,506 480,520 560,534" fill="none" stroke="#1D9E75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#D85A30" stroke-width="1.5"><line x1="590" y1="450" x2="590" y2="534"/><line x1="584" y1="450" x2="596" y2="450"/><line x1="584" y1="534" x2="596" y2="534"/></g>
+</svg>
